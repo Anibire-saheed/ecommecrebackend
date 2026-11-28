@@ -1,0 +1,6 @@
+ALTER TABLE seller_profiles
+    ADD COLUMN location_address VARCHAR(255) NULL,
+    ADD COLUMN city VARCHAR(100) NULL,
+    ADD COLUMN state VARCHAR(100) NULL,
+    ADD COLUMN latitude DECIMAL(10, 7) NULL,
+    ADD COLUMN longitude DECIMAL(10, 7) NULL;

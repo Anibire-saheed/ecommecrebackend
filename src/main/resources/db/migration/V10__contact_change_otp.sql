@@ -1,0 +1,8 @@
+ALTER TABLE otp_verifications
+    MODIFY COLUMN purpose ENUM(
+        'EMAIL_VERIFICATION',
+        'PHONE_VERIFICATION',
+        'ADDRESS_VERIFICATION',
+        'PASSWORD_RESET',
+        'CONTACT_CHANGE'
+    ) NOT NULL;

@@ -1,0 +1,125 @@
+package com.ethica.marketplace.service.impl;
+
+import com.ethica.marketplace.dto.request.SellerApplicationRequest;
+import com.ethica.marketplace.dto.request.SellerDecisionRequest;
+import com.ethica.marketplace.dto.request.StoreLocationRequest;
+import com.ethica.marketplace.dto.response.SellerProfileResponse;
+import com.ethica.marketplace.entity.SellerProfile;
+import com.ethica.marketplace.entity.User;
+import com.ethica.marketplace.entity.enums.ApprovalStatus;
+import com.ethica.marketplace.entity.enums.Role;
+import com.ethica.marketplace.entity.enums.StoreType;
+import com.ethica.marketplace.exception.DuplicateResourceException;
+import com.ethica.marketplace.exception.ResourceNotFoundException;
+import com.ethica.marketplace.repository.SellerProfileRepository;
+import com.ethica.marketplace.repository.UserRepository;
+import com.ethica.marketplace.service.MailService;
+import com.ethica.marketplace.service.SellerService;
+import com.ethica.marketplace.util.HtmlSanitizer;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class SellerServiceImpl implements SellerService {
+
+    private final SellerProfileRepository sellerProfileRepository;
+    private final UserRepository userRepository;
+    private final MailService mailService;
+    private final HtmlSanitizer htmlSanitizer;
+
+    @Override
+    @Transactional
+    public SellerProfileResponse apply(Long userId, SellerApplicationRequest request) {
+        if ((request.getLatitude() == null) != (request.getLongitude() == null)) {
+            throw new IllegalStateException("Store latitude and longitude must be provided together");
+        }
+        if (sellerProfileRepository.findByUserId(userId).isPresent()) {
+            throw new DuplicateResourceException("A seller application already exists for this account");
+        }
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        SellerProfile profile = SellerProfile.builder()
+                .user(user)
+                // sanitized because this is shown publicly to buyers as
+                // "sold by X" (see ProductResponse.sellerBusinessName) —
+                // businessRegNumber below is admin-facing only, left as-is
+                .businessName(htmlSanitizer.stripTags(request.getBusinessName()))
+                .storeType(request.getStoreType() == null ? StoreType.OTHER : request.getStoreType())
+                .locationAddress(request.getLocationAddress())
+                .city(request.getCity())
+                .state(request.getState())
+                .latitude(request.getLatitude())
+                .longitude(request.getLongitude())
+                .businessRegNumber(request.getBusinessRegNumber())
+                .docUrl(request.getDocUrl())
+                .approvalStatus(ApprovalStatus.PENDING)
+                .build();
+        profile = sellerProfileRepository.save(profile);
+
+        return SellerProfileResponse.fromEntity(profile);
+    }
+
+    @Override
+    public SellerProfileResponse getMyProfile(Long userId) {
+        SellerProfile profile = sellerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("No seller application found"));
+        return SellerProfileResponse.fromEntity(profile);
+    }
+
+    @Override
+    @Transactional
+    public SellerProfileResponse updateStoreLocation(Long userId, StoreLocationRequest request) {
+        SellerProfile profile = sellerProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("No seller application found"));
+        profile.setLocationAddress(request.getLocationAddress());
+        profile.setCity(request.getCity());
+        profile.setState(request.getState());
+        profile.setLatitude(request.getLatitude());
+        profile.setLongitude(request.getLongitude());
+        return SellerProfileResponse.fromEntity(sellerProfileRepository.save(profile));
+    }
+
+    @Override
+    public List<SellerProfileResponse> getPending() {
+        return sellerProfileRepository.findAll().stream()
+                .filter(p -> p.getApprovalStatus() == ApprovalStatus.PENDING)
+                .map(SellerProfileResponse::fromEntity)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public SellerProfileResponse decide(Long sellerProfileId, SellerDecisionRequest request) {
+        SellerProfile profile = sellerProfileRepository.findById(sellerProfileId)
+                .orElseThrow(() -> new ResourceNotFoundException("Seller application not found"));
+
+        if (Boolean.TRUE.equals(request.getApprove())) {
+            profile.setApprovalStatus(ApprovalStatus.APPROVED);
+            profile.setApprovedAt(LocalDateTime.now());
+            User user = profile.getUser();
+            if (user.getRole() == Role.BUYER) {
+                user.setRole(Role.SELLER);
+                userRepository.save(user);
+            }
+            mailService.sendPlainEmail(user.getEmail(), "Seller application approved",
+                    "Congratulations — your seller account has been approved. You can now list products.");
+        } else {
+            String reason = (request.getRejectionReason() == null || request.getRejectionReason().isBlank())
+                    ? "No reason provided"
+                    : request.getRejectionReason();
+            profile.setApprovalStatus(ApprovalStatus.REJECTED);
+            profile.setRejectionReason(reason);
+            mailService.sendPlainEmail(profile.getUser().getEmail(), "Seller application update",
+                    "Your seller application was not approved. Reason: " + reason);
+        }
+
+        profile = sellerProfileRepository.save(profile);
+        return SellerProfileResponse.fromEntity(profile);
+    }
+}

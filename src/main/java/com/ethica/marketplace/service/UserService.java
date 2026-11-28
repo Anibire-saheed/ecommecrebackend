@@ -1,0 +1,18 @@
+package com.ethica.marketplace.service;
+
+import com.ethica.marketplace.dto.request.ChangeEmailRequest;
+import com.ethica.marketplace.dto.request.ChangePasswordRequest;
+import com.ethica.marketplace.dto.request.ChangePhoneRequest;
+import com.ethica.marketplace.dto.request.RequestContactChangeOtpRequest;
+import com.ethica.marketplace.dto.request.UpdateProfileRequest;
+import com.ethica.marketplace.dto.response.UserResponse;
+
+public interface UserService {
+    UserResponse getMe(Long userId);
+    UserResponse updateProfile(Long userId, UpdateProfileRequest request);
+    void changePassword(Long userId, ChangePasswordRequest request);
+    void requestContactChangeOtp(Long userId, RequestContactChangeOtpRequest request);
+    UserResponse changeEmail(Long userId, ChangeEmailRequest request);
+    UserResponse changePhone(Long userId, ChangePhoneRequest request);
+    UserResponse setTwoFactorEnabled(Long userId, boolean enabled, String currentPassword);
+}

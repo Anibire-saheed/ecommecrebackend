@@ -1,0 +1,88 @@
+# There was no pipeline at all before this file — no build verification on
+# PRs, no automated image build, nothing. This is a minimal but real one:
+# every push/PR compiles and runs the (currently minimal — see
+# MarketplaceApplicationTests) test suite against an actual MySQL instance,
+# and a merge to main builds and publishes a Docker image.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    # A real MySQL instance, not an in-memory substitute — this schema uses
+    # MySQL-specific ENUM columns that an H2-as-MySQL stand-in wouldn't
+    # faithfully replicate, and Flyway's migrations are written for MySQL
+    # specifically (see src/main/resources/db/migration).
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: marketplace_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: maven
+
+      # Runs with the "dev" profile (application.yml's default) — its
+      # datasource (localhost:3306, root/root) matches the service container
+      # above exactly, so no CI-specific config file was needed.
+      - name: Build and test
+        run: mvn -B clean verify
+
+  docker-build-and-push:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    # Only on an actual merge to main — not on every PR, which would publish
+    # an image for every work-in-progress branch
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Uses the repo-scoped GITHUB_TOKEN GitHub provides automatically —
+      # no separate registry secret to set up. Published to GitHub Container
+      # Registry (ghcr.io), visible under your repo's "Packages" tab.
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:latest
+            ghcr.io/${{ github.repository }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

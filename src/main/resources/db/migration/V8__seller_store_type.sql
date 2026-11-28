@@ -1,0 +1,2 @@
+ALTER TABLE seller_profiles
+    ADD COLUMN store_type VARCHAR(30) NOT NULL DEFAULT 'OTHER';

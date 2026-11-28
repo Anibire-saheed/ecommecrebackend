@@ -1,0 +1,12 @@
+ALTER TABLE users
+    ADD COLUMN two_factor_enabled BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE otp_verifications
+    MODIFY COLUMN purpose ENUM(
+        'EMAIL_VERIFICATION',
+        'PHONE_VERIFICATION',
+        'ADDRESS_VERIFICATION',
+        'PASSWORD_RESET',
+        'CONTACT_CHANGE',
+        'LOGIN_2FA'
+    ) NOT NULL;
