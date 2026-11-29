@@ -28,6 +28,7 @@ public class UserResponse {
     private boolean emailVerified;
     private boolean phoneVerified;
     private boolean twoFactorEnabled;
+    private boolean twoFactorConfigured;
     private boolean onboardingCompleted;
 
     public static UserResponse fromEntity(User user) {
@@ -45,6 +46,7 @@ public class UserResponse {
                 .emailVerified(user.isEmailVerified())
                 .phoneVerified(user.isPhoneVerified())
                 .twoFactorEnabled(user.isTwoFactorEnabled())
+                .twoFactorConfigured(user.getTotpSecret() != null && !user.getTotpSecret().isBlank())
                 .onboardingCompleted(user.isOnboardingCompleted())
                 .build();
     }

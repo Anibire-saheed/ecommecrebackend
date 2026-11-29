@@ -226,9 +226,12 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public TwoFactorSetupResponse setupTwoFactor(Long userId) {
         User user = getUser(userId);
-        String secret = totpUtil.generateSecret();
-        user.setTotpSecret(secret);
-        userRepository.save(user);
+        String secret = user.getTotpSecret();
+        if (secret == null || secret.isBlank()) {
+            secret = totpUtil.generateSecret();
+            user.setTotpSecret(secret);
+            userRepository.save(user);
+        }
         String uri = totpUtil.buildOtpAuthUri("EthicaMarketplace", user.getEmail(), secret);
         return TwoFactorSetupResponse.builder()
                 .secret(secret)
@@ -257,7 +260,6 @@ public class UserServiceImpl implements UserService {
         User user = getUser(userId);
         verifyPassword(user, currentPassword);
         user.setTwoFactorEnabled(false);
-        user.setTotpSecret(null);
         return UserResponse.fromEntity(userRepository.save(user));
     }
 
