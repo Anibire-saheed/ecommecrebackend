@@ -6,10 +6,12 @@ import com.ethica.marketplace.dto.request.ChangePasswordRequest;
 import com.ethica.marketplace.dto.request.ChangePhoneRequest;
 import com.ethica.marketplace.dto.request.RequestContactChangeOtpRequest;
 import com.ethica.marketplace.dto.request.UpdateProfileRequest;
+import com.ethica.marketplace.dto.response.TwoFactorSetupResponse;
 import com.ethica.marketplace.dto.response.UserResponse;
 import com.ethica.marketplace.entity.User;
 import com.ethica.marketplace.entity.enums.OtpPurpose;
 import com.ethica.marketplace.exception.DuplicateResourceException;
+import com.ethica.marketplace.exception.InvalidOtpException;
 import com.ethica.marketplace.exception.RateLimitExceededException;
 import com.ethica.marketplace.exception.ResourceNotFoundException;
 import com.ethica.marketplace.exception.UnauthorizedException;
@@ -17,6 +19,7 @@ import com.ethica.marketplace.repository.RefreshTokenRepository;
 import com.ethica.marketplace.repository.UserRepository;
 import com.ethica.marketplace.service.OtpService;
 import com.ethica.marketplace.service.UserService;
+import com.ethica.marketplace.util.TotpUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -31,6 +34,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final OtpService otpService;
     private final RateLimiterService rateLimiterService;
+    private final TotpUtil totpUtil;
 
     @Override
     public UserResponse getMe(Long userId) {
@@ -121,10 +125,40 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserResponse setTwoFactorEnabled(Long userId, boolean enabled, String currentPassword) {
+    public TwoFactorSetupResponse setupTwoFactor(Long userId) {
+        User user = getUser(userId);
+        String secret = totpUtil.generateSecret();
+        user.setTotpSecret(secret);
+        userRepository.save(user);
+        String uri = totpUtil.buildOtpAuthUri("EthicaMarketplace", user.getEmail(), secret);
+        return TwoFactorSetupResponse.builder()
+                .secret(secret)
+                .otpAuthUri(uri)
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public UserResponse enableTwoFactor(Long userId, String currentPassword, String totpCode) {
         User user = getUser(userId);
         verifyPassword(user, currentPassword);
-        user.setTwoFactorEnabled(enabled);
+        if (user.getTotpSecret() == null || user.getTotpSecret().isBlank()) {
+            throw new IllegalStateException("Call /2fa/setup first to generate a Google Authenticator secret");
+        }
+        if (!totpUtil.verifyCode(user.getTotpSecret(), totpCode)) {
+            throw new InvalidOtpException("Invalid Google Authenticator code");
+        }
+        user.setTwoFactorEnabled(true);
+        return UserResponse.fromEntity(userRepository.save(user));
+    }
+
+    @Override
+    @Transactional
+    public UserResponse disableTwoFactor(Long userId, String currentPassword) {
+        User user = getUser(userId);
+        verifyPassword(user, currentPassword);
+        user.setTwoFactorEnabled(false);
+        user.setTotpSecret(null);
         return UserResponse.fromEntity(userRepository.save(user));
     }
 

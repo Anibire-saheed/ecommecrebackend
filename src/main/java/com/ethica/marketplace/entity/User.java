@@ -50,6 +50,9 @@ public class User {
     @Column(nullable = false)
     private boolean twoFactorEnabled = false;
 
+    @Column(name = "totp_secret", length = 64)
+    private String totpSecret;
+
     // flipped once a BUYER has verified their email and added+verified at
     // least one address — see OnboardingService
     @Column(nullable = false)

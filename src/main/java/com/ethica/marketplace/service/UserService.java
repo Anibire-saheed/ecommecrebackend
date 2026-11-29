@@ -5,6 +5,7 @@ import com.ethica.marketplace.dto.request.ChangePasswordRequest;
 import com.ethica.marketplace.dto.request.ChangePhoneRequest;
 import com.ethica.marketplace.dto.request.RequestContactChangeOtpRequest;
 import com.ethica.marketplace.dto.request.UpdateProfileRequest;
+import com.ethica.marketplace.dto.response.TwoFactorSetupResponse;
 import com.ethica.marketplace.dto.response.UserResponse;
 
 public interface UserService {
@@ -14,5 +15,7 @@ public interface UserService {
     void requestContactChangeOtp(Long userId, RequestContactChangeOtpRequest request);
     UserResponse changeEmail(Long userId, ChangeEmailRequest request);
     UserResponse changePhone(Long userId, ChangePhoneRequest request);
-    UserResponse setTwoFactorEnabled(Long userId, boolean enabled, String currentPassword);
+    TwoFactorSetupResponse setupTwoFactor(Long userId);
+    UserResponse enableTwoFactor(Long userId, String currentPassword, String totpCode);
+    UserResponse disableTwoFactor(Long userId, String currentPassword);
 }

@@ -11,6 +11,9 @@ public class Verify2faRequest {
 
     private String twoFactorToken;
 
-    @NotBlank(message = "2FA code is required")
+    @NotBlank(message = "Email verification code is required")
     private String code;
+
+    // Required only when twoFactorEnabled is true on the account.
+    private String totpCode;
 }

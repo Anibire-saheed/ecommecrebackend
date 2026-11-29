@@ -29,6 +29,7 @@ import com.ethica.marketplace.service.AuthService;
 import com.ethica.marketplace.service.TokenIssuanceService;
 import com.ethica.marketplace.service.OtpService;
 import com.ethica.marketplace.util.HashUtil;
+import com.ethica.marketplace.util.TotpUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -53,6 +54,7 @@ public class AuthServiceImpl implements AuthService {
     private final HashUtil hashUtil;
     private final RateLimiterService rateLimiterService;
     private final JwtService jwtService;
+    private final TotpUtil totpUtil;
 
     @Override
     @Transactional
@@ -150,6 +152,9 @@ public class AuthServiceImpl implements AuthService {
             throw new UnauthorizedException("Account is not active");
         }
         otpService.validateAndConsume(user, request.getCode(), OtpPurpose.LOGIN_2FA);
+        if (user.isTwoFactorEnabled() && !totpUtil.verifyCode(user.getTotpSecret(), request.getTotpCode())) {
+            throw new InvalidOtpException("Invalid or missing Google Authenticator code");
+        }
         return tokenIssuanceService.issueNewSession(user);
     }
 

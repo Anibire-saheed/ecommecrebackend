@@ -7,6 +7,7 @@ import com.ethica.marketplace.dto.request.RequestContactChangeOtpRequest;
 import com.ethica.marketplace.dto.request.TwoFactorToggleRequest;
 import com.ethica.marketplace.dto.request.UpdateProfileRequest;
 import com.ethica.marketplace.dto.response.ApiResponse;
+import com.ethica.marketplace.dto.response.TwoFactorSetupResponse;
 import com.ethica.marketplace.dto.response.UserResponse;
 import com.ethica.marketplace.config.SecurityUtil;
 import com.ethica.marketplace.service.UserService;
@@ -66,19 +67,25 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("Phone number updated", user));
     }
 
+    @PostMapping("/2fa/setup")
+    public ResponseEntity<ApiResponse<TwoFactorSetupResponse>> setupTwoFactor() {
+        TwoFactorSetupResponse setup = userService.setupTwoFactor(SecurityUtil.currentUserId());
+        return ResponseEntity.ok(ApiResponse.success("Scan the QR URI in Google Authenticator, then confirm with /2fa/enable", setup));
+    }
+
     @PostMapping("/2fa/enable")
     public ResponseEntity<ApiResponse<UserResponse>> enableTwoFactor(
             @Valid @RequestBody TwoFactorToggleRequest request) {
-        UserResponse user = userService.setTwoFactorEnabled(
-                SecurityUtil.currentUserId(), true, request.getCurrentPassword());
+        UserResponse user = userService.enableTwoFactor(
+                SecurityUtil.currentUserId(), request.getCurrentPassword(), request.getTotpCode());
         return ResponseEntity.ok(ApiResponse.success("Two-factor authentication enabled", user));
     }
 
     @PostMapping("/2fa/disable")
     public ResponseEntity<ApiResponse<UserResponse>> disableTwoFactor(
             @Valid @RequestBody TwoFactorToggleRequest request) {
-        UserResponse user = userService.setTwoFactorEnabled(
-                SecurityUtil.currentUserId(), false, request.getCurrentPassword());
+        UserResponse user = userService.disableTwoFactor(
+                SecurityUtil.currentUserId(), request.getCurrentPassword());
         return ResponseEntity.ok(ApiResponse.success("Two-factor authentication disabled", user));
     }
 }
