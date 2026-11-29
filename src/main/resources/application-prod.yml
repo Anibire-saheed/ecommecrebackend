@@ -8,10 +8,10 @@ spring.datasource.username: ${DB_USERNAME}
 spring.datasource.password: ${DB_PASSWORD}
 spring.datasource.driver-class-name: ${DB_DRIVER_CLASS_NAME}
 
-spring.mail.host: ${SMTP_BREVO_MAIL_HOST}
-spring.mail.port: ${SMTP_BREVO_MAIL_PORT}
-spring.mail.username: ${SMTP_BREVO_MAIL_USERNAME}
-spring.mail.password: ${SMTP_BREVO_MAIL_PASSWORD}
+spring.mail.host: ${SMTP_BREVO_MAIL_HOST:}
+spring.mail.port: ${SMTP_BREVO_MAIL_PORT:587}
+spring.mail.username: ${SMTP_BREVO_MAIL_USERNAME:}
+spring.mail.password: ${SMTP_BREVO_MAIL_PASSWORD:}
 
 spring.mail.properties.mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
 spring.mail.properties.mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS_ENABLE:true}
@@ -32,7 +32,6 @@ spring.jpa.show-sql: ${JPA_SHOW_SQL}
 spring.jpa.properties.hibernate.format_sql: ${JPA_FORMAT_SQL}
 spring.jpa.database-platform: ${JPA_DATABASE_PLATFORM}
 
-
 server.port: ${SERVER_PORT}
 
 springdoc.swagger-ui.enabled: ${SWAGGER_UI_ENABLED:false}
@@ -47,6 +46,7 @@ spring.flyway.enabled: ${FLYWAY_ENABLED}
 spring.flyway.baseline-on-migrate: ${FLYWAY_BASELINE_ON_MIGRATE}
 
 app.mail.from: ${MAIL_FROM}
+app.mail.brevo-api-key: ${BREVO_API_KEY:}
 
 app.frontend-url: ${FRONTEND_URL}
 
