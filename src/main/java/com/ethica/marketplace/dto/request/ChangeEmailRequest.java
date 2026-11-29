@@ -6,13 +6,14 @@ import lombok.Data;
 
 @Data
 public class ChangeEmailRequest {
+    @NotBlank(message = "Contact change token is required")
+    private String contactChangeToken;
+
     @NotBlank(message = "New email is required")
     @Email(message = "New email must be valid")
     private String newEmail;
 
-    @NotBlank(message = "Current password is required")
-    private String currentPassword;
-
-    @NotBlank(message = "OTP code is required")
-    private String otpCode;
+    @NotBlank(message = "Confirm email is required")
+    @Email(message = "Confirm email must be valid")
+    private String confirmEmail;
 }

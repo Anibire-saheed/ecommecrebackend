@@ -80,6 +80,17 @@ public class JwtService {
                 .compact();
     }
 
+    public String generateContactChangeToken(String email, Long userId) {
+        return Jwts.builder()
+                .subject(email)
+                .claim("userId", userId)
+                .claim("type", "contact_change")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 10 * 60 * 1000L))
+                .signWith(signingKey())
+                .compact();
+    }
+
     public String extractEmail(String token) {
         return extractClaim(token, Claims::getSubject);
     }

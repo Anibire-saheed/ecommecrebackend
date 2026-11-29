@@ -1,0 +1,13 @@
+ALTER TABLE users
+    ADD COLUMN pending_email VARCHAR(255) NULL;
+
+ALTER TABLE otp_verifications
+    MODIFY COLUMN purpose ENUM(
+        'EMAIL_VERIFICATION',
+        'PHONE_VERIFICATION',
+        'ADDRESS_VERIFICATION',
+        'PASSWORD_RESET',
+        'CONTACT_CHANGE',
+        'LOGIN_2FA',
+        'NEW_EMAIL_VERIFICATION'
+    ) NOT NULL;

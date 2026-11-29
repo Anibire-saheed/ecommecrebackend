@@ -6,7 +6,10 @@ import com.ethica.marketplace.dto.request.ChangePhoneRequest;
 import com.ethica.marketplace.dto.request.RequestContactChangeOtpRequest;
 import com.ethica.marketplace.dto.request.TwoFactorToggleRequest;
 import com.ethica.marketplace.dto.request.UpdateProfileRequest;
+import com.ethica.marketplace.dto.request.VerifyContactChangeOtpRequest;
+import com.ethica.marketplace.dto.request.VerifyNewEmailRequest;
 import com.ethica.marketplace.dto.response.ApiResponse;
+import com.ethica.marketplace.dto.response.ContactChangeTokenResponse;
 import com.ethica.marketplace.dto.response.TwoFactorSetupResponse;
 import com.ethica.marketplace.dto.response.UserResponse;
 import com.ethica.marketplace.config.SecurityUtil;
@@ -55,9 +58,22 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("Verification code sent to your current email"));
     }
 
+    @PostMapping("/verify-contact-change-otp")
+    public ResponseEntity<ApiResponse<ContactChangeTokenResponse>> verifyContactChangeOtp(
+            @Valid @RequestBody VerifyContactChangeOtpRequest request) {
+        ContactChangeTokenResponse response = userService.verifyContactChangeOtp(SecurityUtil.currentUserId(), request);
+        return ResponseEntity.ok(ApiResponse.success("Verified — proceed to enter your new email or phone", response));
+    }
+
     @PostMapping("/change-email")
     public ResponseEntity<ApiResponse<UserResponse>> changeEmail(@Valid @RequestBody ChangeEmailRequest request) {
         UserResponse user = userService.changeEmail(SecurityUtil.currentUserId(), request);
+        return ResponseEntity.ok(ApiResponse.success("Verification code sent to your new email", user));
+    }
+
+    @PostMapping("/verify-new-email")
+    public ResponseEntity<ApiResponse<UserResponse>> verifyNewEmail(@Valid @RequestBody VerifyNewEmailRequest request) {
+        UserResponse user = userService.verifyNewEmail(SecurityUtil.currentUserId(), request);
         return ResponseEntity.ok(ApiResponse.success("Email updated — please log in again with your new email", user));
     }
 

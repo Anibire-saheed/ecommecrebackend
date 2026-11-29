@@ -1,10 +1,14 @@
 package com.ethica.marketplace.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
+import com.fasterxml.jackson.annotation.JsonAlias;
+import jakarta.validation.constraints.Email;
 import lombok.Data;
 
 @Data
 public class RequestContactChangeOtpRequest {
-    @NotBlank(message = "Current password is required")
+    @Email(message = "Old email must be valid")
+    @JsonAlias({"email", "currentEmail"})
+    private String oldEmail;
+
     private String currentPassword;
 }

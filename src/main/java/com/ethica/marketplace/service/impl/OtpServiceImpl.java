@@ -32,6 +32,12 @@ public class OtpServiceImpl implements OtpService {
     @Override
     @Transactional
     public void issueOtp(User user, OtpPurpose purpose) {
+        issueOtpToEmail(user, user.getEmail(), purpose);
+    }
+
+    @Override
+    @Transactional
+    public void issueOtpToEmail(User user, String targetEmail, OtpPurpose purpose) {
         String code = otpGenerator.generate();
 
         OtpVerification otp = OtpVerification.builder()
@@ -45,7 +51,7 @@ public class OtpServiceImpl implements OtpService {
         otpRepository.save(otp);
 
         String label = purpose.name().toLowerCase().replace('_', ' ');
-        mailService.sendOtpEmail(user.getEmail(), code, label);
+        mailService.sendOtpEmail(targetEmail, code, label);
     }
 
     @Override

@@ -9,6 +9,9 @@ public interface OtpService {
     // generates a code, stores its hash, emails it to the user
     void issueOtp(User user, OtpPurpose purpose);
 
+    // generates a code, stores its hash, emails it to an explicit address (e.g. pending new email)
+    void issueOtpToEmail(User user, String targetEmail, OtpPurpose purpose);
+
     // validates the latest unused OTP for (user, purpose), marks it used, returns it.
     // Throws InvalidOtpException on wrong/expired/exhausted code.
     OtpVerification validateAndConsume(User user, String rawCode, OtpPurpose purpose);

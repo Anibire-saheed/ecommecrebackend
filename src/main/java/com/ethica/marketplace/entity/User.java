@@ -53,6 +53,9 @@ public class User {
     @Column(name = "totp_secret", length = 64)
     private String totpSecret;
 
+    @Column(name = "pending_email")
+    private String pendingEmail;
+
     // flipped once a BUYER has verified their email and added+verified at
     // least one address — see OnboardingService
     @Column(nullable = false)

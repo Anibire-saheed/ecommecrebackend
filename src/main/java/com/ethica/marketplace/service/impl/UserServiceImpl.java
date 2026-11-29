@@ -1,11 +1,15 @@
 package com.ethica.marketplace.service.impl;
 
+import com.ethica.marketplace.config.JwtService;
 import com.ethica.marketplace.config.RateLimiterService;
 import com.ethica.marketplace.dto.request.ChangeEmailRequest;
 import com.ethica.marketplace.dto.request.ChangePasswordRequest;
 import com.ethica.marketplace.dto.request.ChangePhoneRequest;
 import com.ethica.marketplace.dto.request.RequestContactChangeOtpRequest;
 import com.ethica.marketplace.dto.request.UpdateProfileRequest;
+import com.ethica.marketplace.dto.request.VerifyContactChangeOtpRequest;
+import com.ethica.marketplace.dto.request.VerifyNewEmailRequest;
+import com.ethica.marketplace.dto.response.ContactChangeTokenResponse;
 import com.ethica.marketplace.dto.response.TwoFactorSetupResponse;
 import com.ethica.marketplace.dto.response.UserResponse;
 import com.ethica.marketplace.entity.User;
@@ -35,6 +39,7 @@ public class UserServiceImpl implements UserService {
     private final OtpService otpService;
     private final RateLimiterService rateLimiterService;
     private final TotpUtil totpUtil;
+    private final JwtService jwtService;
 
     @Override
     public UserResponse getMe(Long userId) {
@@ -75,7 +80,18 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void requestContactChangeOtp(Long userId, RequestContactChangeOtpRequest request) {
         User user = getUser(userId);
-        verifyPassword(user, request.getCurrentPassword());
+        boolean hasOldEmail = request.getOldEmail() != null && !request.getOldEmail().isBlank();
+        boolean hasPassword = request.getCurrentPassword() != null && !request.getCurrentPassword().isBlank();
+
+        if (!hasOldEmail && !hasPassword) {
+            throw new IllegalStateException("Old email is required");
+        }
+        if (hasOldEmail && !user.getEmail().equalsIgnoreCase(request.getOldEmail().trim())) {
+            throw new UnauthorizedException("Old email does not match your account");
+        }
+        if (hasPassword) {
+            verifyPassword(user, request.getCurrentPassword());
+        }
 
         if (!rateLimiterService.tryConsumeOtpRequest(user.getEmail())) {
             throw new RateLimitExceededException("Too many requests for this email — try again in a few minutes");
@@ -85,16 +101,58 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    public ContactChangeTokenResponse verifyContactChangeOtp(Long userId, VerifyContactChangeOtpRequest request) {
+        User user = getUser(userId);
+        otpService.validateAndConsume(user, request.getOtpCode(), OtpPurpose.CONTACT_CHANGE);
+        String token = jwtService.generateContactChangeToken(user.getEmail(), user.getId());
+        return ContactChangeTokenResponse.builder()
+                .contactChangeToken(token)
+                .build();
+    }
+
+    @Override
+    @Transactional
     public UserResponse changeEmail(Long userId, ChangeEmailRequest request) {
         User user = getUser(userId);
-        verifyPassword(user, request.getCurrentPassword());
-        otpService.validateAndConsume(user, request.getOtpCode(), OtpPurpose.CONTACT_CHANGE);
+        verifyContactChangeToken(userId, request.getContactChangeToken());
 
-        if (!request.getNewEmail().equals(user.getEmail()) && userRepository.existsByEmail(request.getNewEmail())) {
+        if (!request.getNewEmail().equals(request.getConfirmEmail())) {
+            throw new IllegalStateException("New email and confirm email do not match");
+        }
+        if (request.getNewEmail().equals(user.getEmail())) {
+            throw new IllegalStateException("New email must be different from your current email");
+        }
+        if (userRepository.existsByEmail(request.getNewEmail())) {
+            throw new DuplicateResourceException("An account with this email already exists");
+        }
+        if (!rateLimiterService.tryConsumeOtpRequest(request.getNewEmail())) {
+            throw new RateLimitExceededException("Too many requests for this email — try again in a few minutes");
+        }
+
+        user.setPendingEmail(request.getNewEmail());
+        user = userRepository.save(user);
+        otpService.issueOtpToEmail(user, request.getNewEmail(), OtpPurpose.NEW_EMAIL_VERIFICATION);
+
+        return UserResponse.fromEntity(user);
+    }
+
+    @Override
+    @Transactional
+    public UserResponse verifyNewEmail(Long userId, VerifyNewEmailRequest request) {
+        User user = getUser(userId);
+        String pendingEmail = user.getPendingEmail();
+        if (pendingEmail == null || pendingEmail.isBlank()) {
+            throw new IllegalStateException("No pending email change found");
+        }
+
+        otpService.validateAndConsume(user, request.getOtpCode(), OtpPurpose.NEW_EMAIL_VERIFICATION);
+
+        if (userRepository.existsByEmail(pendingEmail)) {
             throw new DuplicateResourceException("An account with this email already exists");
         }
 
-        user.setEmail(request.getNewEmail());
+        user.setEmail(pendingEmail);
+        user.setPendingEmail(null);
         user.setEmailVerified(true);
         user = userRepository.save(user);
 
@@ -109,8 +167,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserResponse changePhone(Long userId, ChangePhoneRequest request) {
         User user = getUser(userId);
-        verifyPassword(user, request.getCurrentPassword());
-        otpService.validateAndConsume(user, request.getOtpCode(), OtpPurpose.CONTACT_CHANGE);
+        verifyContactChangeToken(userId, request.getContactChangeToken());
 
         if (!request.getNewPhone().equals(user.getPhone()) && userRepository.existsByPhone(request.getNewPhone())) {
             throw new DuplicateResourceException("This phone number is already in use");
@@ -121,6 +178,20 @@ public class UserServiceImpl implements UserService {
         user = userRepository.save(user);
 
         return UserResponse.fromEntity(user);
+    }
+
+    private void verifyContactChangeToken(Long userId, String token) {
+        try {
+            if (!"contact_change".equals(jwtService.extractTokenType(token))
+                    || jwtService.isTokenExpired(token)
+                    || !userId.equals(jwtService.extractUserId(token))) {
+                throw new UnauthorizedException("Invalid or expired contact change token");
+            }
+        } catch (UnauthorizedException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new UnauthorizedException("Invalid or expired contact change token");
+        }
     }
 
     @Override
