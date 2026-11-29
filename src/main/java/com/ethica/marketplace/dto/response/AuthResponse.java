@@ -17,5 +17,6 @@ public class AuthResponse {
     private long expiresInMs;
     @Builder.Default
     private boolean twoFactorRequired = false;
+    private String twoFactorToken;
     private UserResponse user;
 }

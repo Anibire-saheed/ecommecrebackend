@@ -58,6 +58,7 @@ public class MailServiceImpl implements MailService {
         try {
             if (brevoApiKey != null && !brevoApiKey.isBlank()) {
                 sendViaBrevoApi(toEmail, subject, body);
+                log.info("Email sent via Brevo API to {}", toEmail);
                 return;
             }
             SimpleMailMessage message = new SimpleMailMessage();
@@ -66,6 +67,7 @@ public class MailServiceImpl implements MailService {
             message.setSubject(subject);
             message.setText(body);
             mailSender.send(message);
+            log.info("Email sent via SMTP to {}", toEmail);
         } catch (Exception e) {
             // Don't let a mail failure break the calling flow (e.g. signup);
             // log it so it can be retried/alerted on instead.

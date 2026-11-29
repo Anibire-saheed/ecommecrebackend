@@ -67,10 +67,7 @@ public class AuthController {
         turnstileService.verifyToken(request.getTurnstileToken(),
                 ClientIpUtil.extractClientIp(httpRequest), "login");
         AuthResponse response = authService.login(request, ClientIpUtil.extractClientIp(httpRequest));
-        String message = response.isTwoFactorRequired()
-                ? "2FA code sent to your email"
-                : "Login successful";
-        return ResponseEntity.ok(ApiResponse.success(message, response));
+        return ResponseEntity.ok(ApiResponse.success("Verification code sent to your email", response));
     }
 
     @PostMapping("/verify-2fa")

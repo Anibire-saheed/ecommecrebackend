@@ -23,6 +23,7 @@ import com.ethica.marketplace.exception.UnauthorizedException;
 import com.ethica.marketplace.repository.CartRepository;
 import com.ethica.marketplace.repository.RefreshTokenRepository;
 import com.ethica.marketplace.repository.UserRepository;
+import com.ethica.marketplace.config.JwtService;
 import com.ethica.marketplace.config.RateLimiterService;
 import com.ethica.marketplace.service.AuthService;
 import com.ethica.marketplace.service.TokenIssuanceService;
@@ -51,6 +52,7 @@ public class AuthServiceImpl implements AuthService {
     private final OtpService otpService;
     private final HashUtil hashUtil;
     private final RateLimiterService rateLimiterService;
+    private final JwtService jwtService;
 
     @Override
     @Transactional
@@ -129,29 +131,46 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponse login(LoginRequest request, String clientIp) {
         User user = authenticateUser(request, clientIp);
-        if (user.isTwoFactorEnabled()) {
-            otpService.issueOtp(user, OtpPurpose.LOGIN_2FA);
-            return AuthResponse.builder()
-                    .twoFactorRequired(true)
-                    .user(UserResponse.fromEntity(user))
-                    .build();
-        }
-        return tokenIssuanceService.issueNewSession(user);
+        otpService.issueOtp(user, OtpPurpose.LOGIN_2FA);
+        String twoFactorToken = jwtService.generateTwoFactorToken(user.getEmail(), user.getId());
+        return AuthResponse.builder()
+                .twoFactorRequired(user.isTwoFactorEnabled())
+                .twoFactorToken(twoFactorToken)
+                .user(UserResponse.fromEntity(user))
+                .build();
     }
 
     @Override
     @Transactional
     public AuthResponse verify2fa(Verify2faRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
+        String email = resolve2faEmail(request);
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new InvalidOtpException("Invalid email or code"));
         if (user.getStatus() != UserStatus.ACTIVE) {
             throw new UnauthorizedException("Account is not active");
         }
-        if (!user.isTwoFactorEnabled()) {
-            throw new IllegalStateException("Two-factor authentication is not enabled for this account");
-        }
         otpService.validateAndConsume(user, request.getCode(), OtpPurpose.LOGIN_2FA);
         return tokenIssuanceService.issueNewSession(user);
+    }
+
+    private String resolve2faEmail(Verify2faRequest request) {
+        if (request.getTwoFactorToken() != null && !request.getTwoFactorToken().isBlank()) {
+            try {
+                if (!"2fa".equals(jwtService.extractTokenType(request.getTwoFactorToken()))
+                        || jwtService.isTokenExpired(request.getTwoFactorToken())) {
+                    throw new UnauthorizedException("Invalid or expired 2FA token");
+                }
+                return jwtService.extractEmail(request.getTwoFactorToken());
+            } catch (UnauthorizedException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new UnauthorizedException("Invalid or expired 2FA token");
+            }
+        }
+        if (request.getEmail() != null && !request.getEmail().isBlank()) {
+            return request.getEmail();
+        }
+        throw new IllegalStateException("Email or twoFactorToken is required");
     }
 
     @Override

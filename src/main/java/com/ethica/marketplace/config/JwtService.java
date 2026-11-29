@@ -69,6 +69,17 @@ public class JwtService {
                 .compact();
     }
 
+    public String generateTwoFactorToken(String email, Long userId) {
+        return Jwts.builder()
+                .subject(email)
+                .claim("userId", userId)
+                .claim("type", "2fa")
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 5 * 60 * 1000L))
+                .signWith(signingKey())
+                .compact();
+    }
+
     public String extractEmail(String token) {
         return extractClaim(token, Claims::getSubject);
     }
