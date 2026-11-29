@@ -16,6 +16,12 @@ public class LoginRequest {
     @NotBlank(message = "Password is required")
     private String password;
 
+    // Email OTP code (Step 2 of login)
+    private String code;
+
+    // Google Authenticator code (required only when twoFactorEnabled is true)
+    private String totpCode;
+
     @JsonAlias("cf-turnstile-response")
     @NotBlank(message = "Turnstile token is required", groups = TurnstileRequired.class)
     private String turnstileToken;

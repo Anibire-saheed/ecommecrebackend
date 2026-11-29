@@ -120,26 +120,42 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public void resendOtp(String email) {
-        if (!rateLimiterService.tryConsumeOtpRequest(email)) {
+    public void resendOtp(String email, OtpPurpose purpose, String twoFactorToken) {
+        String targetEmail = email;
+        OtpPurpose targetPurpose = purpose;
+
+        if ((targetEmail == null || targetEmail.isBlank())
+                && twoFactorToken != null && !twoFactorToken.isBlank()) {
+            targetEmail = extractEmailFrom2faToken(twoFactorToken);
+            if (targetPurpose == null) {
+                targetPurpose = OtpPurpose.LOGIN_2FA;
+            }
+        }
+        if (targetEmail == null || targetEmail.isBlank()) {
+            throw new IllegalStateException("Email is required");
+        }
+        if (!rateLimiterService.tryConsumeOtpRequest(targetEmail)) {
             throw new RateLimitExceededException("Too many requests for this email — try again in a few minutes");
         }
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.findByEmail(targetEmail)
                 .orElseThrow(() -> new InvalidOtpException("No account found with this email"));
-        otpService.issueOtp(user, OtpPurpose.EMAIL_VERIFICATION);
+        otpService.issueOtp(user, targetPurpose != null ? targetPurpose : OtpPurpose.EMAIL_VERIFICATION);
     }
 
     @Override
     @Transactional
     public AuthResponse login(LoginRequest request, String clientIp) {
         User user = authenticateUser(request, clientIp);
-        otpService.issueOtp(user, OtpPurpose.LOGIN_2FA);
-        String twoFactorToken = jwtService.generateTwoFactorToken(user.getEmail(), user.getId());
-        return AuthResponse.builder()
-                .twoFactorRequired(user.isTwoFactorEnabled())
-                .twoFactorToken(twoFactorToken)
-                .user(UserResponse.fromEntity(user))
-                .build();
+        if (request.getCode() == null || request.getCode().isBlank()) {
+            otpService.issueOtp(user, OtpPurpose.LOGIN_2FA);
+            String twoFactorToken = jwtService.generateTwoFactorToken(user.getEmail(), user.getId());
+            return AuthResponse.builder()
+                    .twoFactorRequired(user.isTwoFactorEnabled())
+                    .twoFactorToken(twoFactorToken)
+                    .user(UserResponse.fromEntity(user))
+                    .build();
+        }
+        return completeLoginVerification(user, request.getCode(), request.getTotpCode());
     }
 
     @Override
@@ -151,8 +167,12 @@ public class AuthServiceImpl implements AuthService {
         if (user.getStatus() != UserStatus.ACTIVE) {
             throw new UnauthorizedException("Account is not active");
         }
-        otpService.validateAndConsume(user, request.getCode(), OtpPurpose.LOGIN_2FA);
-        if (user.isTwoFactorEnabled() && !totpUtil.verifyCode(user.getTotpSecret(), request.getTotpCode())) {
+        return completeLoginVerification(user, request.getCode(), request.getTotpCode());
+    }
+
+    private AuthResponse completeLoginVerification(User user, String emailCode, String totpCode) {
+        otpService.validateAndConsume(user, emailCode, OtpPurpose.LOGIN_2FA);
+        if (user.isTwoFactorEnabled() && !totpUtil.verifyCode(user.getTotpSecret(), totpCode)) {
             throw new InvalidOtpException("Invalid or missing Google Authenticator code");
         }
         return tokenIssuanceService.issueNewSession(user);
@@ -160,22 +180,26 @@ public class AuthServiceImpl implements AuthService {
 
     private String resolve2faEmail(Verify2faRequest request) {
         if (request.getTwoFactorToken() != null && !request.getTwoFactorToken().isBlank()) {
-            try {
-                if (!"2fa".equals(jwtService.extractTokenType(request.getTwoFactorToken()))
-                        || jwtService.isTokenExpired(request.getTwoFactorToken())) {
-                    throw new UnauthorizedException("Invalid or expired 2FA token");
-                }
-                return jwtService.extractEmail(request.getTwoFactorToken());
-            } catch (UnauthorizedException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new UnauthorizedException("Invalid or expired 2FA token");
-            }
+            return extractEmailFrom2faToken(request.getTwoFactorToken());
         }
         if (request.getEmail() != null && !request.getEmail().isBlank()) {
             return request.getEmail();
         }
         throw new IllegalStateException("Email or twoFactorToken is required");
+    }
+
+    private String extractEmailFrom2faToken(String twoFactorToken) {
+        try {
+            if (!"2fa".equals(jwtService.extractTokenType(twoFactorToken))
+                    || jwtService.isTokenExpired(twoFactorToken)) {
+                throw new UnauthorizedException("Invalid or expired 2FA token");
+            }
+            return jwtService.extractEmail(twoFactorToken);
+        } catch (UnauthorizedException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new UnauthorizedException("Invalid or expired 2FA token");
+        }
     }
 
     @Override

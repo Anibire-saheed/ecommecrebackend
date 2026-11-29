@@ -4,6 +4,7 @@ import com.ethica.marketplace.dto.request.*;
 import com.ethica.marketplace.dto.response.ApiResponse;
 import com.ethica.marketplace.dto.response.AuthResponse;
 import com.ethica.marketplace.dto.response.UserResponse;
+import com.ethica.marketplace.entity.enums.OtpPurpose;
 import com.ethica.marketplace.service.AuthService;
 import com.ethica.marketplace.service.TurnstileService;
 import com.ethica.marketplace.service.UserService;
@@ -55,8 +56,18 @@ public class AuthController {
     }
 
     @PostMapping("/resend-otp")
-    public ResponseEntity<ApiResponse<Void>> resendOtp(@RequestParam String email) {
-        authService.resendOtp(email);
+    public ResponseEntity<ApiResponse<Void>> resendOtp(
+            @RequestParam(required = false) String email,
+            @RequestParam(required = false) OtpPurpose purpose,
+            @RequestBody(required = false) ResendOtpRequest request) {
+        String resolvedEmail = (email != null && !email.isBlank())
+                ? email
+                : (request != null ? request.getEmail() : null);
+        OtpPurpose resolvedPurpose = purpose != null
+                ? purpose
+                : (request != null ? request.getPurpose() : null);
+        String twoFactorToken = request != null ? request.getTwoFactorToken() : null;
+        authService.resendOtp(resolvedEmail, resolvedPurpose, twoFactorToken);
         return ResponseEntity.ok(ApiResponse.success("A new code has been sent"));
     }
 
@@ -67,7 +78,10 @@ public class AuthController {
         turnstileService.verifyToken(request.getTurnstileToken(),
                 ClientIpUtil.extractClientIp(httpRequest), "login");
         AuthResponse response = authService.login(request, ClientIpUtil.extractClientIp(httpRequest));
-        return ResponseEntity.ok(ApiResponse.success("Verification code sent to your email", response));
+        String message = (response.getAccessToken() != null)
+                ? "Login successful"
+                : "Verification code sent to your email";
+        return ResponseEntity.ok(ApiResponse.success(message, response));
     }
 
     @PostMapping("/verify-2fa")
