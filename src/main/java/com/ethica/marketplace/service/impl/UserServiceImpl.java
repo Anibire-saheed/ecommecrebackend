@@ -5,6 +5,7 @@ import com.ethica.marketplace.config.RateLimiterService;
 import com.ethica.marketplace.dto.request.ChangeEmailRequest;
 import com.ethica.marketplace.dto.request.ChangePasswordRequest;
 import com.ethica.marketplace.dto.request.ChangePhoneRequest;
+import com.ethica.marketplace.dto.request.PersonalDetailsRequest;
 import com.ethica.marketplace.dto.request.RequestContactChangeOtpRequest;
 import com.ethica.marketplace.dto.request.UpdateProfileRequest;
 import com.ethica.marketplace.dto.request.VerifyContactChangeOtpRequest;
@@ -21,6 +22,7 @@ import com.ethica.marketplace.exception.ResourceNotFoundException;
 import com.ethica.marketplace.exception.UnauthorizedException;
 import com.ethica.marketplace.repository.RefreshTokenRepository;
 import com.ethica.marketplace.repository.UserRepository;
+import com.ethica.marketplace.service.AddressService;
 import com.ethica.marketplace.service.OtpService;
 import com.ethica.marketplace.service.UserService;
 import com.ethica.marketplace.util.TotpUtil;
@@ -40,6 +42,7 @@ public class UserServiceImpl implements UserService {
     private final RateLimiterService rateLimiterService;
     private final TotpUtil totpUtil;
     private final JwtService jwtService;
+    private final AddressService addressService;
 
     @Override
     public UserResponse getMe(Long userId) {
@@ -59,6 +62,31 @@ public class UserServiceImpl implements UserService {
         }
 
         user = userRepository.save(user);
+        return UserResponse.fromEntity(user);
+    }
+
+    @Override
+    @Transactional
+    public UserResponse completePersonalDetails(Long userId, PersonalDetailsRequest request) {
+        User user = getUser(userId);
+
+        if (!request.getPhone().equals(user.getPhone()) && userRepository.existsByPhone(request.getPhone())) {
+            throw new DuplicateResourceException("This phone number is already in use");
+        }
+
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setBirthDate(request.getBirthDate());
+        user.setPhone(request.getPhone());
+        user.setTermsAccepted(request.isTermsAccepted());
+        user.setMarketingConsent(request.isMarketingConsent());
+        user = userRepository.save(user);
+
+        if (request.getAddress() != null) {
+            request.getAddress().setDefaultAddress(true);
+            addressService.addAddress(user.getId(), request.getAddress());
+        }
+
         return UserResponse.fromEntity(user);
     }
 

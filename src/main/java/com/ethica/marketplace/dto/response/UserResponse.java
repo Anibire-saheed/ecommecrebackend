@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -18,6 +20,9 @@ public class UserResponse {
     private String phone;
     private String firstName;
     private String lastName;
+    private LocalDate birthDate;
+    private boolean marketingConsent;
+    private boolean termsAccepted;
     private Role role;
     private UserStatus status;
     private boolean emailVerified;
@@ -32,6 +37,9 @@ public class UserResponse {
                 .phone(user.getPhone())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
+                .birthDate(user.getBirthDate())
+                .marketingConsent(user.isMarketingConsent())
+                .termsAccepted(user.isTermsAccepted())
                 .role(user.getRole())
                 .status(user.getStatus())
                 .emailVerified(user.isEmailVerified())

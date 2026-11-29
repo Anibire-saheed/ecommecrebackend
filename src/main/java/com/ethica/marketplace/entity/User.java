@@ -5,6 +5,7 @@ import com.ethica.marketplace.entity.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -32,6 +33,15 @@ public class User {
     private String firstName;
 
     private String lastName;
+
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
+    @Column(name = "marketing_consent", nullable = false)
+    private boolean marketingConsent = false;
+
+    @Column(name = "terms_accepted", nullable = false)
+    private boolean termsAccepted = false;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

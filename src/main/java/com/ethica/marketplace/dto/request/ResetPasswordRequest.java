@@ -1,7 +1,8 @@
 package com.ethica.marketplace.dto.request;
 
+import com.ethica.marketplace.validation.PasswordRules;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
 @Data
@@ -10,7 +11,10 @@ public class ResetPasswordRequest {
     private String code;
 
     @NotBlank(message = "New password is required")
-    @Size(min = 8, message = "Password must be at least 8 characters")
+    @Pattern(
+            regexp = PasswordRules.STRONG_PASSWORD_REGEX,
+            message = PasswordRules.STRONG_PASSWORD_MESSAGE
+    )
     private String newPassword;
 
     @NotBlank(message = "Confirm password is required")

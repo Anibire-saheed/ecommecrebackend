@@ -7,7 +7,7 @@ import com.ethica.marketplace.entity.enums.OtpPurpose;
 
 public interface AuthService {
     UserResponse signup(SignupRequest request);
-    void verifyOtp(VerifyOtpRequest request);
+    AuthResponse verifyOtp(VerifyOtpRequest request);
     void resendOtp(String email, OtpPurpose purpose, String twoFactorToken);
     // clientIp is used only for the credential-stuffing IP lockout (see
     // RateLimiterService/ClientIpUtil) — never stored, never logged elsewhere.

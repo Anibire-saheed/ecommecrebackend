@@ -1,0 +1,4 @@
+ALTER TABLE users
+    ADD COLUMN birth_date DATE NULL,
+    ADD COLUMN marketing_consent BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN terms_accepted BOOLEAN NOT NULL DEFAULT FALSE;

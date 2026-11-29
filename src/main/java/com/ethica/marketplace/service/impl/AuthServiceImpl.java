@@ -25,6 +25,7 @@ import com.ethica.marketplace.repository.RefreshTokenRepository;
 import com.ethica.marketplace.repository.UserRepository;
 import com.ethica.marketplace.config.JwtService;
 import com.ethica.marketplace.config.RateLimiterService;
+import com.ethica.marketplace.service.AddressService;
 import com.ethica.marketplace.service.AuthService;
 import com.ethica.marketplace.service.TokenIssuanceService;
 import com.ethica.marketplace.service.OtpService;
@@ -55,15 +56,16 @@ public class AuthServiceImpl implements AuthService {
     private final RateLimiterService rateLimiterService;
     private final JwtService jwtService;
     private final TotpUtil totpUtil;
+    private final AddressService addressService;
 
     @Override
     @Transactional
     public UserResponse signup(SignupRequest request) {
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            throw new IllegalStateException("Password and confirm password do not match");
+        }
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new DuplicateResourceException("An account with this email already exists");
-        }
-        if (userRepository.existsByPhone(request.getPhone())) {
-            throw new DuplicateResourceException("An account with this phone number already exists");
         }
         if (!rateLimiterService.tryConsumeOtpRequest(request.getEmail())) {
             throw new RateLimitExceededException("Too many requests for this email — try again in a few minutes");
@@ -71,10 +73,7 @@ public class AuthServiceImpl implements AuthService {
 
         User user = User.builder()
                 .email(request.getEmail())
-                .phone(request.getPhone())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
-                .firstName(request.getFirstName())
-                .lastName(request.getLastName())
                 .role(com.ethica.marketplace.entity.enums.Role.BUYER)
                 .status(UserStatus.PENDING_VERIFICATION)
                 .build();
@@ -91,7 +90,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public void verifyOtp(VerifyOtpRequest request) {
+    public AuthResponse verifyOtp(VerifyOtpRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new InvalidOtpException("Invalid email or code"));
 
@@ -102,6 +101,7 @@ public class AuthServiceImpl implements AuthService {
                 user.setEmailVerified(true);
                 user.setStatus(UserStatus.ACTIVE);
                 userRepository.save(user);
+                return tokenIssuanceService.issueNewSession(user);
             }
             case PHONE_VERIFICATION -> {
                 user.setPhoneVerified(true);
@@ -116,6 +116,7 @@ public class AuthServiceImpl implements AuthService {
             // enum value stays for backward compatibility with old OTP rows.
             default -> { }
         }
+        return null;
     }
 
     @Override

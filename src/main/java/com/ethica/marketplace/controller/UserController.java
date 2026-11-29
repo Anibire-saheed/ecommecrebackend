@@ -3,6 +3,7 @@ package com.ethica.marketplace.controller;
 import com.ethica.marketplace.dto.request.ChangeEmailRequest;
 import com.ethica.marketplace.dto.request.ChangePasswordRequest;
 import com.ethica.marketplace.dto.request.ChangePhoneRequest;
+import com.ethica.marketplace.dto.request.PersonalDetailsRequest;
 import com.ethica.marketplace.dto.request.RequestContactChangeOtpRequest;
 import com.ethica.marketplace.dto.request.TwoFactorToggleRequest;
 import com.ethica.marketplace.dto.request.UpdateProfileRequest;
@@ -43,6 +44,13 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserResponse>> updateProfile(@Valid @RequestBody UpdateProfileRequest request) {
         UserResponse user = userService.updateProfile(SecurityUtil.currentUserId(), request);
         return ResponseEntity.ok(ApiResponse.success("Profile updated", user));
+    }
+
+    @PostMapping("/personal-details")
+    public ResponseEntity<ApiResponse<UserResponse>> completePersonalDetails(
+            @Valid @RequestBody PersonalDetailsRequest request) {
+        UserResponse user = userService.completePersonalDetails(SecurityUtil.currentUserId(), request);
+        return ResponseEntity.ok(ApiResponse.success("Personal details saved", user));
     }
 
     @PostMapping("/change-password")
