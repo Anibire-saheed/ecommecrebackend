@@ -232,7 +232,7 @@ public class UserServiceImpl implements UserService {
             user.setTotpSecret(secret);
             userRepository.save(user);
         }
-        String uri = totpUtil.buildOtpAuthUri("EthicaMarketplace", user.getEmail(), secret);
+        String uri = totpUtil.buildOtpAuthUri("Markethub", user.getEmail(), secret);
         return TwoFactorSetupResponse.builder()
                 .secret(secret)
                 .otpAuthUri(uri)

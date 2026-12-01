@@ -42,7 +42,8 @@ public class TotpUtil {
     }
 
     public boolean verifyCode(String base32Secret, String code) {
-        if (base32Secret == null || base32Secret.isBlank() || code == null || !code.matches("\\d{6}")) {
+        String cleanCode = code == null ? null : code.replaceAll("\\s+", "");
+        if (base32Secret == null || base32Secret.isBlank() || cleanCode == null || !cleanCode.matches("\\d{6}")) {
             return false;
         }
         byte[] key = base32Decode(base32Secret);
@@ -53,7 +54,7 @@ public class TotpUtil {
             String candidate = generateCode(key, currentBucket + offset);
             if (MessageDigest.isEqual(
                     candidate.getBytes(StandardCharsets.UTF_8),
-                    code.getBytes(StandardCharsets.UTF_8))) {
+                    cleanCode.getBytes(StandardCharsets.UTF_8))) {
                 return true;
             }
         }
