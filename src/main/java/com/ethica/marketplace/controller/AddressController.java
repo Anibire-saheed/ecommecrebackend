@@ -5,6 +5,7 @@ import com.ethica.marketplace.dto.response.AddressResponse;
 import com.ethica.marketplace.dto.response.ApiResponse;
 import com.ethica.marketplace.config.SecurityUtil;
 import com.ethica.marketplace.service.AddressService;
+import com.ethica.marketplace.util.NigeriaLocations;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/addresses")
@@ -21,20 +23,26 @@ import java.util.List;
 @SecurityRequirement(name = "bearerAuth")
 public class AddressController {
 
-    private static final List<String> NIGERIA_STATES = List.of(
-            "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa",
-            "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo",
-            "Ekiti", "Enugu", "FCT (Abuja)", "Gombe", "Imo", "Jigawa",
-            "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara",
-            "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun",
-            "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"
-    );
-
     private final AddressService addressService;
 
     @GetMapping("/regions")
     public ResponseEntity<ApiResponse<List<String>>> listNigeriaRegions() {
-        return ResponseEntity.ok(ApiResponse.success("OK", NIGERIA_STATES));
+        return ResponseEntity.ok(ApiResponse.success("OK", NigeriaLocations.STATES));
+    }
+
+    @GetMapping("/cities")
+    public ResponseEntity<ApiResponse<List<String>>> listCitiesByState(@RequestParam String state) {
+        return ResponseEntity.ok(ApiResponse.success("OK", NigeriaLocations.getCities(state)));
+    }
+
+    @GetMapping("/regions/{state}/cities")
+    public ResponseEntity<ApiResponse<List<String>>> listCitiesForRegion(@PathVariable String state) {
+        return ResponseEntity.ok(ApiResponse.success("OK", NigeriaLocations.getCities(state)));
+    }
+
+    @GetMapping("/locations")
+    public ResponseEntity<ApiResponse<Map<String, List<String>>>> listAllNigeriaLocations() {
+        return ResponseEntity.ok(ApiResponse.success("OK", NigeriaLocations.STATE_CITIES));
     }
 
     @PostMapping("/add-address")
