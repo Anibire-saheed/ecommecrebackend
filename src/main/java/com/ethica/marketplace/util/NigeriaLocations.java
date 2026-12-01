@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Nigerian states (36 states + FCT Abuja) and their major cities/towns for address dropdowns.
+ * All 36 Nigerian states + FCT (Abuja) and their Local Government Areas / major cities.
  */
 public final class NigeriaLocations {
 
@@ -14,43 +14,234 @@ public final class NigeriaLocations {
 
     static {
         Map<String, List<String>> m = new LinkedHashMap<>();
-        m.put("Abia", List.of("Aba", "Umuahia", "Ohafia", "Arochukwu", "Bende", "Isiala Ngwa", "Ukwa"));
-        m.put("Adamawa", List.of("Yola", "Jimeta", "Mubi", "Numan", "Ganye", "Gombi", "Michika"));
-        m.put("Akwa Ibom", List.of("Uyo", "Eket", "Ikot Ekpene", "Oron", "Abak", "Etinan", "Ikot Abasi"));
-        m.put("Anambra", List.of("Awka", "Onitsha", "Nnewi", "Ekwulobia", "Ihiala", "Ogidi", "Nkpor"));
-        m.put("Bauchi", List.of("Bauchi", "Azare", "Misau", "Jama'are", "Katagum", "Ningin", "Tafawa Balewa"));
-        m.put("Bayelsa", List.of("Yenagoa", "Brass", "Ogbia", "Sagbama", "Nembe", "Ekeremor", "Kaiama"));
-        m.put("Benue", List.of("Makurdi", "Gboko", "Otukpo", "Katsina-Ala", "Vandeikya", "Oju", "Adikpo"));
-        m.put("Borno", List.of("Maiduguri", "Biu", "Bama", "Dikwa", "Gwoza", "Konduga", "Monguno"));
-        m.put("Cross River", List.of("Calabar", "Ikom", "Ogoja", "Obudu", "Ugep", "Akamkpa", "Odukpani"));
-        m.put("Delta", List.of("Asaba", "Warri", "Sapele", "Ughelli", "Agbor", "Abraka", "Effurun", "Ozoro"));
-        m.put("Ebonyi", List.of("Abakaliki", "Afikpo", "Onueke", "Ezza", "Ishielu", "Ohaukwu", "Ikwo"));
-        m.put("Edo", List.of("Benin City", "Auchi", "Ekpoma", "Uromi", "Irrua", "Igarra", "Sabongidda-Ora"));
-        m.put("Ekiti", List.of("Ado-Ekiti", "Ikere-Ekiti", "Ikole-Ekiti", "Ijero-Ekiti", "Ise-Ekiti", "Oye-Ekiti", "Aramoko"));
-        m.put("Enugu", List.of("Enugu", "Nsukka", "Agbani", "Awgu", "Oji River", "Udi", "9th Mile"));
-        m.put("FCT (Abuja)", List.of("Abuja", "Garki", "Wuse", "Maitama", "Asokoro", "Gwarinpa", "Kubwa", "Lugbe", "Karu", "Nyanya", "Bwari", "Gwagwalada", "Kuje"));
-        m.put("Gombe", List.of("Gombe", "Kaltungo", "Billiri", "Bajoga", "Dukku", "Nafada", "Deba"));
-        m.put("Imo", List.of("Owerri", "Orlu", "Okigwe", "Oguta", "Mbaise", "Nkwerre", "Mgbidi"));
-        m.put("Jigawa", List.of("Dutse", "Hadejia", "Gumel", "Kazaure", "Birnin Kudu", "Ringim", "Babura"));
-        m.put("Kaduna", List.of("Kaduna", "Zaria", "Kafanchan", "Kagoro", "Zonkwa", "Birnin Gwari", "Saminaka"));
-        m.put("Kano", List.of("Kano", "Wudil", "Gwarzo", "Bichi", "Rano", "Dambatta", "Tudun Wada"));
-        m.put("Katsina", List.of("Katsina", "Daura", "Funtua", "Malumfashi", "Kankia", "Dutsin-Ma", "Bakori"));
-        m.put("Kebbi", List.of("Birnin Kebbi", "Argungu", "Yauri", "Zuru", "Jega", "Kamba", "Bunza"));
-        m.put("Kogi", List.of("Lokoja", "Okene", "Kabba", "Idah", "Ankpa", "Dekina", "Ajaokuta"));
-        m.put("Kwara", List.of("Ilorin", "Offa", "Omu-Aran", "Jebba", "Lafiagi", "Pategi", "Kaiama"));
-        m.put("Lagos", List.of("Ikeja", "Victoria Island", "Lekki", "Ikoyi", "Surulere", "Yaba", "Ajah", "Ikorodu", "Badagry", "Epe", "Festac", "Apapa", "Agege", "Mushin", "Oshodi", "Gbagada", "Magodo", "Ojodu"));
-        m.put("Nasarawa", List.of("Lafia", "Keffi", "Akwanga", "Karu", "Nasarawa", "Doma", "Wamba"));
-        m.put("Niger", List.of("Minna", "Suleja", "Bida", "Kontagora", "New Bussa", "Mokwa", "Lapai"));
-        m.put("Ogun", List.of("Abeokuta", "Ijebu-Ode", "Sagamu", "Ota", "Ilaro", "Sango Ota", "Mowe", "Ibafo"));
-        m.put("Ondo", List.of("Akure", "Ondo", "Owo", "Ikare-Akoko", "Okitipupa", "Ore", "Idanre"));
-        m.put("Osun", List.of("Osogbo", "Ile-Ife", "Ilesa", "Ede", "Iwo", "Ikirun", "Ejigbo"));
-        m.put("Oyo", List.of("Ibadan", "Ogbomoso", "Oyo", "Iseyin", "Saki", "Eruwa", "Igboho"));
-        m.put("Plateau", List.of("Jos", "Bukuru", "Pankshin", "Shendam", "Langtang", "Barkin Ladi", "Mangu"));
-        m.put("Rivers", List.of("Port Harcourt", "Obio-Akpor", "Bonny", "Eleme", "Okrika", "Ahoada", "Omoku", "Bori"));
-        m.put("Sokoto", List.of("Sokoto", "Tambuwal", "Wurno", "Bodinga", "Gwadabawa", "Illela", "Yabo"));
-        m.put("Taraba", List.of("Jalingo", "Wukari", "Takum", "Bali", "Gembu", "Ibi", "Zing"));
-        m.put("Yobe", List.of("Damaturu", "Potiskum", "Gashua", "Nguru", "Geidam", "Buni Yadi", "Fika"));
-        m.put("Zamfara", List.of("Gusau", "Kaura Namoda", "Talata Mafara", "Anka", "Gummi", "Bakura", "Maru"));
+        m.put("Abia", List.of(
+                "Aba", "Aba North", "Aba South", "Arochukwu", "Bende", "Ikwuano",
+                "Isiala Ngwa North", "Isiala Ngwa South", "Isuikwuato", "Obi Ngwa",
+                "Ohafia", "Osisioma Ngwa", "Ugwunagbo", "Ukwa East", "Ukwa West",
+                "Umuahia", "Umuahia North", "Umuahia South", "Umu Nneochi"
+        ));
+        m.put("Adamawa", List.of(
+                "Demsa", "Fufure", "Ganye", "Gayuk", "Gombi", "Grie", "Hong", "Jada",
+                "Jimeta", "Lamurde", "Madagali", "Maiha", "Mayo Belwa", "Michika",
+                "Mubi North", "Mubi South", "Numan", "Shelleng", "Song", "Toungo",
+                "Yola North", "Yola South"
+        ));
+        m.put("Akwa Ibom", List.of(
+                "Abak", "Eastern Obolo", "Eket", "Esit Eket", "Essien Udim", "Etim Ekpo",
+                "Etinan", "Ibeno", "Ibesikpo Asutan", "Ibiono-Ibom", "Ika", "Ikono",
+                "Ikot Abasi", "Ikot Ekpene", "Ini", "Itu", "Mbo", "Mkpat-Enin",
+                "Nsit-Atai", "Nsit-Ibom", "Nsit-Ubium", "Obot Akara", "Okobo", "Onna",
+                "Oron", "Oruk Anam", "Udung-Uko", "Ukanafun", "Uruan",
+                "Urue-Offong/Oruko", "Uyo"
+        ));
+        m.put("Anambra", List.of(
+                "Aguata", "Anambra East", "Anambra West", "Anaocha", "Awka North",
+                "Awka South", "Ayamelum", "Dunukofia", "Ekwulobia", "Ekwusigo",
+                "Idemili North", "Idemili South", "Ihiala", "Njikoka", "Nnewi North",
+                "Nnewi South", "Ogbaru", "Onitsha North", "Onitsha South",
+                "Orumba North", "Orumba South", "Oyi"
+        ));
+        m.put("Bauchi", List.of(
+                "Alkaleri", "Azare", "Bauchi", "Bogoro", "Damban", "Darazo", "Dass",
+                "Gamawa", "Ganjuwa", "Giade", "Itas/Gadau", "Jama'are", "Katagum",
+                "Kirfi", "Misau", "Ningi", "Shira", "Tafawa Balewa", "Toro", "Warji", "Zaki"
+        ));
+        m.put("Bayelsa", List.of(
+                "Brass", "Ekeremor", "Kolokuma/Opokuma", "Nembe", "Ogbia",
+                "Sagbama", "Southern Ijaw", "Yenagoa"
+        ));
+        m.put("Benue", List.of(
+                "Ado", "Agatu", "Apa", "Buruku", "Gboko", "Guma", "Gwer East", "Gwer West",
+                "Katsina-Ala", "Konshisha", "Kwande", "Logo", "Makurdi", "Obi",
+                "Ogbadibo", "Ohimini", "Oju", "Okpokwu", "Otukpo", "Tarka", "Ukum",
+                "Ushongo", "Vandeikya"
+        ));
+        m.put("Borno", List.of(
+                "Abadam", "Askira/Uba", "Bama", "Bayo", "Biu", "Chibok", "Damboa",
+                "Dikwa", "Gubio", "Guzamala", "Gwoza", "Hawul", "Jere", "Kaga",
+                "Kala/Balge", "Konduga", "Kukawa", "Kwaya Kusar", "Mafa", "Magumeri",
+                "Maiduguri", "Marte", "Mobbar", "Monguno", "Ngala", "Nganzai", "Shani"
+        ));
+        m.put("Cross River", List.of(
+                "Abi", "Akamkpa", "Akpabuyo", "Bakassi", "Bekwarra", "Biase", "Boki",
+                "Calabar Municipal", "Calabar South", "Etung", "Ikom", "Obanliku",
+                "Obubra", "Obudu", "Odukpani", "Ogoja", "Yakuur", "Yala"
+        ));
+        m.put("Delta", List.of(
+                "Aniocha North", "Aniocha South", "Asaba", "Bomadi", "Burutu", "Effurun",
+                "Ethiope East", "Ethiope West", "Ika North East", "Ika South",
+                "Isoko North", "Isoko South", "Ndokwa East", "Ndokwa West", "Okpe",
+                "Oshimili North", "Oshimili South", "Patani", "Sapele", "Udu",
+                "Ughelli North", "Ughelli South", "Ukwuani", "Uvwie", "Warri North",
+                "Warri South", "Warri South West"
+        ));
+        m.put("Ebonyi", List.of(
+                "Abakaliki", "Afikpo North", "Afikpo South", "Ebonyi", "Ezza North",
+                "Ezza South", "Ikwo", "Ishielu", "Ivo", "Izzi", "Ohaozara",
+                "Ohaukwu", "Onicha"
+        ));
+        m.put("Edo", List.of(
+                "Akoko-Edo", "Auchi", "Benin City", "Egor", "Ekpoma", "Esan Central",
+                "Esan North-East", "Esan South-East", "Esan West", "Etsako Central",
+                "Etsako East", "Etsako West", "Igueben", "Ikpoba Okha", "Okada",
+                "Orhionmwon", "Oredo", "Ovia North-East", "Ovia South-West",
+                "Owan East", "Owan West", "Uhunmwonde"
+        ));
+        m.put("Ekiti", List.of(
+                "Ado Ekiti", "Efon", "Ekiti East", "Ekiti South-West", "Ekiti West",
+                "Emure", "Gbonyin", "Ido Osi", "Ijero", "Ikere", "Ikole", "Ilejemeje",
+                "Irepodun/Ifelodun", "Ise/Orun", "Moba", "Oye"
+        ));
+        m.put("Enugu", List.of(
+                "Aninri", "Awgu", "Enugu East", "Enugu North", "Enugu South", "Ezeagu",
+                "Igbo Etiti", "Igbo Eze North", "Igbo Eze South", "Isi Uzo",
+                "Nkanu East", "Nkanu West", "Nsukka", "Oji River", "Udenu", "Udi",
+                "Uzo Uwani"
+        ));
+        m.put("FCT (Abuja)", List.of(
+                "Abaji", "Abuja Municipal (AMAC)", "Asokoro", "Bwari", "Garki",
+                "Gwagwalada", "Gwarinpa", "Karu", "Kubwa", "Kuje", "Kwali",
+                "Lugbe", "Maitama", "Nyanya", "Wuse"
+        ));
+        m.put("Gombe", List.of(
+                "Akko", "Balanga", "Billiri", "Dukku", "Funakaye", "Gombe",
+                "Kaltungo", "Kwami", "Nafada", "Shongom", "Yamaltu/Deba"
+        ));
+        m.put("Imo", List.of(
+                "Aboh Mbaise", "Ahiazu Mbaise", "Ehime Mbano", "Ezinihitte",
+                "Ideato North", "Ideato South", "Ihitte/Uboma", "Ikeduru",
+                "Isiala Mbano", "Isu", "Mbaitoli", "Ngor Okpala", "Njaba", "Nkwerre",
+                "Nwangele", "Obowo", "Oguta", "Ohaji/Egbema", "Okigwe", "Orlu",
+                "Orsu", "Oru East", "Oru West", "Owerri Municipal", "Owerri North",
+                "Owerri West", "Unuimo"
+        ));
+        m.put("Jigawa", List.of(
+                "Auyo", "Babura", "Biriniwa", "Birnin Kudu", "Buji", "Dutse",
+                "Gagarawa", "Garki", "Gumel", "Guri", "Gwaram", "Gwiwa", "Hadejia",
+                "Jahun", "Kafin Hausa", "Kaugama", "Kazaure", "Kiri Kasama", "Kiyawa",
+                "Maigatari", "Malam Madori", "Miga", "Ringim", "Roni",
+                "Sule Tankarkar", "Taura", "Yankwashi"
+        ));
+        m.put("Kaduna", List.of(
+                "Birnin Gwari", "Chikun", "Giwa", "Igabi", "Ikara", "Jaba", "Jema'a",
+                "Kachia", "Kaduna North", "Kaduna South", "Kagarko", "Kajuru", "Kaura",
+                "Kauru", "Kubau", "Kudan", "Lere", "Makarfi", "Sabon Gari", "Sanga",
+                "Soba", "Zangon Kataf", "Zaria"
+        ));
+        m.put("Kano", List.of(
+                "Ajingi", "Albasu", "Bagwai", "Bebeji", "Bichi", "Bunkure", "Dala",
+                "Dambatta", "Dawakin Kudu", "Dawakin Tofa", "Doguwa", "Fagge",
+                "Gabasawa", "Garko", "Garun Mallam", "Gaya", "Gezawa", "Gwale",
+                "Gwarzo", "Kabo", "Kano Municipal", "Karaye", "Kibiya", "Kiru",
+                "Kumbotso", "Kunchi", "Kura", "Madobi", "Makoda", "Minjibir",
+                "Nasarawa", "Rano", "Rimin Gado", "Rogo", "Shanono", "Sumaila",
+                "Takai", "Tarauni", "Tofa", "Tsanyawa", "Tudun Wada", "Ungogo",
+                "Warawa", "Wudil"
+        ));
+        m.put("Katsina", List.of(
+                "Bakori", "Batagarawa", "Batsari", "Baure", "Bindawa", "Charanchi",
+                "Dandume", "Danja", "Dan Musa", "Daura", "Dutsi", "Dutsin Ma",
+                "Faskari", "Funtua", "Ingawa", "Jibia", "Kafur", "Kaita", "Kankara",
+                "Kankia", "Katsina", "Kurfi", "Kusada", "Mai'Adua", "Malumfashi",
+                "Mani", "Mashi", "Matazu", "Musawa", "Rimi", "Sabuwa", "Safana",
+                "Sandamu", "Zango"
+        ));
+        m.put("Kebbi", List.of(
+                "Aleiro", "Arewa Dandi", "Argungu", "Augie", "Bagudo", "Birnin Kebbi",
+                "Bunza", "Dandi", "Fakai", "Gwandu", "Jega", "Kalgo", "Koko/Besse",
+                "Maiyama", "Ngaski", "Sakaba", "Shanga", "Suru", "Wasagu/Danko",
+                "Yauri", "Zuru"
+        ));
+        m.put("Kogi", List.of(
+                "Adavi", "Ajaokuta", "Ankpa", "Bassa", "Dekina", "Ibaji", "Idah",
+                "Igalamela Odolu", "Ijumu", "Kabba/Bunu", "Kogi", "Lokoja",
+                "Mopa Muro", "Ofu", "Ogori/Magongo", "Okehi", "Okene", "Olamaboro",
+                "Omala", "Yagba East", "Yagba West"
+        ));
+        m.put("Kwara", List.of(
+                "Asa", "Baruten", "Edu", "Ekiti", "Ifelodun", "Ilorin East",
+                "Ilorin South", "Ilorin West", "Irepodun", "Isin", "Kaiama", "Moro",
+                "Offa", "Oke Ero", "Oyun", "Pategi"
+        ));
+        m.put("Lagos", List.of(
+                "Agege", "Ajeromi-Ifelodun", "Alimosho", "Amuwo-Odofin", "Apapa",
+                "Badagry", "Epe", "Eti-Osa", "Festac", "Gbagada", "Ibeju-Lekki",
+                "Ifako-Ijaiye", "Ikeja", "Ikorodu", "Ikoyi", "Kosofe", "Lagos Island",
+                "Lagos Mainland", "Lekki", "Magodo", "Mushin", "Ojo", "Ojodu",
+                "Oshodi-Isolo", "Shomolu", "Surulere", "Victoria Island", "Yaba"
+        ));
+        m.put("Nasarawa", List.of(
+                "Akwanga", "Awe", "Doma", "Karu", "Keana", "Keffi", "Kokona",
+                "Lafia", "Nasarawa", "Nasarawa Egon", "Obi", "Toto", "Wamba"
+        ));
+        m.put("Niger", List.of(
+                "Agaie", "Agwara", "Bida", "Borgu", "Bosso", "Chanchaga", "Edati",
+                "Gbako", "Gurara", "Katcha", "Kontagora", "Lapai", "Lavun", "Magama",
+                "Mariga", "Mashegu", "Mokwa", "Moya", "Paikoro", "Rafi", "Rijau",
+                "Shiroro", "Suleja", "Tafa", "Wushishi"
+        ));
+        m.put("Ogun", List.of(
+                "Abeokuta North", "Abeokuta South", "Ado-Odo/Ota", "Egbado North",
+                "Egbado South", "Ewekoro", "Ifo", "Ijebu East", "Ijebu North",
+                "Ijebu North East", "Ijebu Ode", "Ikenne", "Imeko Afon", "Ipokia",
+                "Obafemi Owode", "Odeda", "Odogbolu", "Ogun Waterside",
+                "Remo North", "Sagamu"
+        ));
+        m.put("Ondo", List.of(
+                "Akoko North-East", "Akoko North-West", "Akoko South-East",
+                "Akoko South-West", "Akure North", "Akure South", "Ese Odo", "Idanre",
+                "Ifedore", "Ilaje", "Ile Oluji/Okeigbo", "Irele", "Odigbo",
+                "Okitipupa", "Ondo East", "Ondo West", "Ose", "Owo"
+        ));
+        m.put("Osun", List.of(
+                "Aiyedade", "Aiyedire", "Atakunmosa East", "Atakunmosa West",
+                "Boluwaduro", "Boripe", "Ede North", "Ede South", "Egbedore",
+                "Ejigbo", "Ife Central", "Ife East", "Ife North", "Ife South",
+                "Ifedayo", "Ifelodun", "Ila", "Ilesa East", "Ilesa West", "Irepodun",
+                "Irewole", "Isokan", "Iwo", "Obokun", "Odo Otin", "Ola Oluwa",
+                "Olorunda", "Oriade", "Orolu", "Osogbo"
+        ));
+        m.put("Oyo", List.of(
+                "Afijio", "Akinyele", "Atiba", "Atisbo", "Egbeda", "Ibadan North",
+                "Ibadan North-East", "Ibadan North-West", "Ibadan South-East",
+                "Ibadan South-West", "Ibarapa Central", "Ibarapa East",
+                "Ibarapa North", "Ido", "Irepo", "Iseyin", "Itesiwaju", "Iwajowa",
+                "Kajola", "Lagelu", "Ogbomosho North", "Ogbomosho South", "Ogo Oluwa",
+                "Olorunsogo", "Oluyole", "Ona Ara", "Orelope", "Ori Ire", "Oyo East",
+                "Oyo West", "Saki East", "Saki West", "Surulere"
+        ));
+        m.put("Plateau", List.of(
+                "Barkin Ladi", "Bassa", "Bokkos", "Jos East", "Jos North", "Jos South",
+                "Kanam", "Kanke", "Langtang North", "Langtang South", "Mangu",
+                "Mikang", "Pankshin", "Qua'an Pan", "Riyom", "Shendam", "Wase"
+        ));
+        m.put("Rivers", List.of(
+                "Abua/Odual", "Ahoada East", "Ahoada West", "Akuku-Toru", "Andoni",
+                "Asari-Toru", "Bonny", "Degema", "Eleme", "Emohua", "Etche", "Gokana",
+                "Ikwerre", "Khana", "Obio/Akpor", "Ogba/Egbema/Ndoni", "Ogu/Bolo",
+                "Okrika", "Omuma", "Opobo/Nkoro", "Oyigbo", "Port Harcourt", "Tai"
+        ));
+        m.put("Sokoto", List.of(
+                "Binji", "Bodinga", "Dange Shuni", "Gada", "Goronyo", "Gudu",
+                "Gwadabawa", "Illela", "Isa", "Kebbe", "Kware", "Rabah", "Sabon Birni",
+                "Shagari", "Silame", "Sokoto North", "Sokoto South", "Tambuwal",
+                "Tangaza", "Tureta", "Wamako", "Wurno", "Yabo"
+        ));
+        m.put("Taraba", List.of(
+                "Ardo Kola", "Bali", "Donga", "Gashaka", "Gassol", "Ibi", "Jalingo",
+                "Karim Lamido", "Kurmi", "Lau", "Sardauna", "Takum", "Ussa",
+                "Wukari", "Yorro", "Zing"
+        ));
+        m.put("Yobe", List.of(
+                "Bade", "Bursari", "Damaturu", "Fika", "Fune", "Geidam", "Gujba",
+                "Gulani", "Jakusko", "Karasuwa", "Machina", "Nangere", "Nguru",
+                "Potiskum", "Tarmuwa", "Yunusari", "Yusufari"
+        ));
+        m.put("Zamfara", List.of(
+                "Anka", "Bakura", "Birnin Magaji/Kiyaw", "Bukkuyum", "Bungudu",
+                "Chafe", "Gummi", "Gusau", "Kaura Namoda", "Maradun", "Maru",
+                "Shinkafi", "Talata Mafara", "Zurmi"
+        ));
 
         STATE_CITIES = Map.copyOf(m);
         STATES = List.copyOf(m.keySet());
