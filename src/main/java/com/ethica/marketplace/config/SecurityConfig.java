@@ -47,6 +47,7 @@ public class SecurityConfig {
             "/api/admin/auth/login",
             "/api/admin/auth/forgot-password",
             "/api/admin/auth/reset-password",
+            "/api/addresses/regions",
             "/api/products/**",
             "/api/categories/**",
             "/api/stores/**",

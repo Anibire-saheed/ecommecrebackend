@@ -12,6 +12,7 @@ public interface AddressService {
     // (GEOCODE); otherwise it's accepted as typed (MANUAL). Either way
     // there's nothing blocking the address from being used immediately.
     AddressResponse addAddress(Long userId, AddressRequest request);
+    AddressResponse updateAddress(Long userId, Long addressId, AddressRequest request);
     List<AddressResponse> getMyAddresses(Long userId);
     AddressResponse setDefault(Long userId, Long addressId);
     void deleteAddress(Long userId, Long addressId);

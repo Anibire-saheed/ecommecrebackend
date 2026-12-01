@@ -21,12 +21,33 @@ import java.util.List;
 @SecurityRequirement(name = "bearerAuth")
 public class AddressController {
 
+    private static final List<String> NIGERIA_STATES = List.of(
+            "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa",
+            "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo",
+            "Ekiti", "Enugu", "FCT (Abuja)", "Gombe", "Imo", "Jigawa",
+            "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara",
+            "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun",
+            "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"
+    );
+
     private final AddressService addressService;
+
+    @GetMapping("/regions")
+    public ResponseEntity<ApiResponse<List<String>>> listNigeriaRegions() {
+        return ResponseEntity.ok(ApiResponse.success("OK", NIGERIA_STATES));
+    }
 
     @PostMapping("/add-address")
     public ResponseEntity<ApiResponse<AddressResponse>> addAddress(@Valid @RequestBody AddressRequest request) {
         AddressResponse address = addressService.addAddress(SecurityUtil.currentUserId(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Address added", address));
+    }
+
+    @RequestMapping(value = "/{id}", method = {RequestMethod.PUT, RequestMethod.PATCH})
+    public ResponseEntity<ApiResponse<AddressResponse>> updateAddress(
+            @PathVariable Long id, @Valid @RequestBody AddressRequest request) {
+        AddressResponse address = addressService.updateAddress(SecurityUtil.currentUserId(), id, request);
+        return ResponseEntity.ok(ApiResponse.success("Address updated", address));
     }
 
     @GetMapping("/my-addresses")

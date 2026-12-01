@@ -59,6 +59,38 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
+    @Transactional
+    public AddressResponse updateAddress(Long userId, Long addressId, AddressRequest request) {
+        if ((request.getLatitude() == null) != (request.getLongitude() == null)) {
+            throw new IllegalStateException("Address latitude and longitude must be provided together");
+        }
+        Address address = getOwnedAddress(userId, addressId);
+        boolean hasLocation = request.getLatitude() != null && request.getLongitude() != null;
+
+        address.setLine1(request.getLine1());
+        address.setLine2(request.getLine2());
+        address.setCity(request.getCity());
+        address.setState(request.getState());
+        address.setPostalCode(request.getPostalCode());
+        address.setCountry(request.getCountry());
+        address.setLatitude(request.getLatitude());
+        address.setLongitude(request.getLongitude());
+        address.setVerifyStatus(VerifyStatus.VERIFIED);
+        address.setVerifyMethod(hasLocation ? VerifyMethod.GEOCODE : VerifyMethod.MANUAL);
+        address.setVerifiedAt(LocalDateTime.now());
+
+        if (request.isDefaultAddress()) {
+            List<Address> all = addressRepository.findByUserId(userId);
+            all.forEach(a -> a.setDefaultAddress(a.getId().equals(addressId)));
+            addressRepository.saveAll(all);
+        } else {
+            address.setDefaultAddress(false);
+        }
+
+        return AddressResponse.fromEntity(addressRepository.save(address));
+    }
+
+    @Override
     public List<AddressResponse> getMyAddresses(Long userId) {
         return addressRepository.findByUserId(userId).stream()
                 .map(AddressResponse::fromEntity)
