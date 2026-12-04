@@ -31,8 +31,11 @@ public class AddressController {
     }
 
     @GetMapping("/cities")
-    public ResponseEntity<ApiResponse<List<String>>> listCitiesByState(@RequestParam String state) {
-        return ResponseEntity.ok(ApiResponse.success("OK", NigeriaLocations.getCities(state)));
+    public ResponseEntity<ApiResponse<List<String>>> listCitiesByState(
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false) String region) {
+        String selectedRegion = state != null ? state : region;
+        return ResponseEntity.ok(ApiResponse.success("OK", NigeriaLocations.getCities(selectedRegion)));
     }
 
     @GetMapping("/regions/{state}/cities")

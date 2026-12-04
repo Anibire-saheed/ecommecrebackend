@@ -1,0 +1,2 @@
+ALTER TABLE seller_profiles
+    ADD COLUMN registration_type VARCHAR(20) NOT NULL DEFAULT 'UNREGISTERED';

@@ -1,6 +1,7 @@
 package com.ethica.marketplace.entity;
 
 import com.ethica.marketplace.entity.enums.ApprovalStatus;
+import com.ethica.marketplace.entity.enums.RegistrationType;
 import com.ethica.marketplace.entity.enums.StoreType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -30,6 +31,15 @@ public class SellerProfile {
     @Column(nullable = false)
     private String businessName;
 
+    @Column(name = "business_email")
+    private String businessEmail;
+
+    @Column(name = "business_phone", length = 32)
+    private String businessPhone;
+
+    @Column(name = "nin", length = 11)
+    private String nin;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 30)
@@ -49,6 +59,11 @@ public class SellerProfile {
 
     @Column(precision = 10, scale = 7)
     private BigDecimal longitude;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "registration_type", nullable = false, length = 20)
+    private RegistrationType registrationType;
 
     private String businessRegNumber;
 
@@ -73,6 +88,9 @@ public class SellerProfile {
         }
         if (this.storeType == null) {
             this.storeType = StoreType.OTHER;
+        }
+        if (this.registrationType == null) {
+            this.registrationType = RegistrationType.UNREGISTERED;
         }
     }
 }

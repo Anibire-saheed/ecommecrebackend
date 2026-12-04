@@ -7,6 +7,7 @@ import com.ethica.marketplace.dto.response.SellerProfileResponse;
 import com.ethica.marketplace.entity.SellerProfile;
 import com.ethica.marketplace.entity.User;
 import com.ethica.marketplace.entity.enums.ApprovalStatus;
+import com.ethica.marketplace.entity.enums.RegistrationType;
 import com.ethica.marketplace.entity.enums.Role;
 import com.ethica.marketplace.entity.enums.StoreType;
 import com.ethica.marketplace.exception.DuplicateResourceException;
@@ -44,19 +45,36 @@ public class SellerServiceImpl implements SellerService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
+        RegistrationType regType = request.getRegistrationType() == null
+                ? RegistrationType.UNREGISTERED
+                : request.getRegistrationType();
+        String regNumber = request.getBusinessRegNumber() == null
+                ? null
+                : request.getBusinessRegNumber().trim();
+        if (regType != RegistrationType.UNREGISTERED) {
+            if (regNumber == null || !regNumber.matches("^[A-Za-z0-9\\-]{5,30}$")) {
+                throw new IllegalStateException(
+                        "A valid business registration number (5-30 alphanumeric characters) is required for " + regType);
+            }
+        }
+
         SellerProfile profile = SellerProfile.builder()
                 .user(user)
                 // sanitized because this is shown publicly to buyers as
                 // "sold by X" (see ProductResponse.sellerBusinessName) —
                 // businessRegNumber below is admin-facing only, left as-is
                 .businessName(htmlSanitizer.stripTags(request.getBusinessName()))
+                .businessEmail(request.getBusinessEmail())
+                .businessPhone(request.getBusinessPhone())
+                .nin(request.getNin())
                 .storeType(request.getStoreType() == null ? StoreType.OTHER : request.getStoreType())
                 .locationAddress(request.getLocationAddress())
                 .city(request.getCity())
                 .state(request.getState())
                 .latitude(request.getLatitude())
                 .longitude(request.getLongitude())
-                .businessRegNumber(request.getBusinessRegNumber())
+                .registrationType(regType)
+                .businessRegNumber(regNumber)
                 .docUrl(request.getDocUrl())
                 .approvalStatus(ApprovalStatus.PENDING)
                 .build();

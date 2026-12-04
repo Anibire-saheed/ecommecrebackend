@@ -1,6 +1,7 @@
 package com.ethica.marketplace.util;
 
 import java.util.LinkedHashMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -243,7 +244,7 @@ public final class NigeriaLocations {
                 "Shinkafi", "Talata Mafara", "Zurmi"
         ));
 
-        STATE_CITIES = Map.copyOf(m);
+        STATE_CITIES = Collections.unmodifiableMap(m);
         STATES = List.copyOf(m.keySet());
     }
 
