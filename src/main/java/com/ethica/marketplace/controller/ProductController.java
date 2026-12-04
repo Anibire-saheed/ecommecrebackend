@@ -13,6 +13,8 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
@@ -67,19 +69,36 @@ public class ProductController {
 
     // ---- seller-only management (under /api/seller/** — SELLER or ADMIN role required) ----
 
-    @PostMapping("/api/seller/products")
+    @PostMapping(value = "/api/seller/products", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<ProductResponse>> createProductListing(@Valid @RequestBody ProductRequest request) {
         ProductResponse product = productService.createProduct(SecurityUtil.currentUserId(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Product created as draft", product));
+    }
+
+    @PostMapping(value = "/api/seller/products", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<ProductResponse>> createProductListingWithImage(
+            @Valid @RequestPart("product") ProductRequest request,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
+        ProductResponse product = productService.createProduct(SecurityUtil.currentUserId(), request, image);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Product created as draft", product));
     }
 
     // no @Valid here on purpose — this is a partial update (any field may be
     // omitted); ProductRequest's @NotBlank/@NotNull constraints only apply
     // to the create endpoint above
-    @PatchMapping("/api/seller/products/{id}")
+    @PatchMapping(value = "/api/seller/products/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<ProductResponse>> updateProductListing(
             @PathVariable Long id, @RequestBody ProductRequest request) {
         ProductResponse product = productService.updateProduct(SecurityUtil.currentUserId(), id, request);
+        return ResponseEntity.ok(ApiResponse.success("Product updated", product));
+    }
+
+    @PatchMapping(value = "/api/seller/products/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<ProductResponse>> updateProductListingWithImage(
+            @PathVariable Long id,
+            @RequestPart("product") ProductRequest request,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
+        ProductResponse product = productService.updateProduct(SecurityUtil.currentUserId(), id, request, image);
         return ResponseEntity.ok(ApiResponse.success("Product updated", product));
     }
 

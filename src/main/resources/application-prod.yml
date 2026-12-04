@@ -61,6 +61,10 @@ app.turnstile.secret-key: ${TURNSTILE_SECRET}
 app.turnstile.allowed-hostnames: ${TURNSTILE_HOSTNAMES}
 app.turnstile.verify-url: ${TURNSTILE_VERIFY_URL:https://challenges.cloudflare.com/turnstile/v0/siteverify}
 
+cloudinary.cloud-name: ${CLOUDINARY_CLOUD_NAME}
+cloudinary.api-key: ${CLOUDINARY_API_KEY}
+cloudinary.api-secret: ${CLOUDINARY_API_SECRET}
+
 app.admin.bootstrap-email: ${ADMIN_BOOTSTRAP_EMAIL:}
 app.admin.bootstrap-password: ${ADMIN_BOOTSTRAP_PASSWORD:}
 

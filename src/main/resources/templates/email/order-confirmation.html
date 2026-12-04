@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body style="margin:0;padding:24px;background:#f5f5f5;font-family:Arial,Helvetica,sans-serif;color:#202124;">
+<table role="presentation" style="width:100%;border-collapse:collapse;"><tr><td align="center">
+  <table role="presentation" style="width:100%;max-width:560px;border-collapse:collapse;background:#ffffff;border-radius:12px;overflow:hidden;">
+    <tr><td style="padding:32px 28px 12px;text-align:center;color:#f68b1e;font-size:24px;font-weight:bold;">MarketHub</td></tr>
+    <tr><td style="padding:12px 28px 28px;">
+      <h1 style="margin:0 0 16px;text-align:center;font-size:24px;line-height:1.3;color:#202124;">Order confirmed</h1>
+      <p style="margin:0 0 8px;font-size:16px;line-height:1.6;color:#555;">Hi <span th:text="${name}">there</span>, we received your order.</p>
+      <p style="margin:0 0 20px;font-size:14px;color:#666;">Order number: <strong th:text="${orderId}">10001</strong></p>
+      <table role="presentation" style="width:100%;border-collapse:collapse;">
+        <tr th:each="item : ${items}"><td style="padding:10px 0;border-bottom:1px solid #eee;font-size:14px;" th:text="${item.name}">Product name</td><td style="padding:10px 0;border-bottom:1px solid #eee;text-align:center;font-size:14px;" th:text="${item.quantity}">1</td><td style="padding:10px 0;border-bottom:1px solid #eee;text-align:right;font-size:14px;" th:text="${item.price}">0</td></tr>
+      </table>
+      <p style="margin:20px 0 0;text-align:right;font-size:18px;font-weight:bold;">Total: <span style="color:#f68b1e;" th:text="${total}">0</span></p>
+    </td></tr>
+    <tr><td style="padding:18px 28px;background:#fafafa;text-align:center;color:#888;font-size:12px;">Thanks for shopping with MarketHub.</td></tr>
+  </table>
+</td></tr></table>
+</body>
+</html>

@@ -14,6 +14,7 @@ import com.ethica.marketplace.exception.UnauthorizedException;
 import com.ethica.marketplace.repository.*;
 import com.ethica.marketplace.service.CouponService;
 import com.ethica.marketplace.service.OrderService;
+import com.ethica.marketplace.service.MailService;
 import com.ethica.marketplace.service.ShippingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +41,7 @@ public class OrderServiceImpl implements OrderService {
     private final UserRepository userRepository;
     private final ShippingService shippingService;
     private final CouponService couponService;
+    private final MailService mailService;
 
     @Override
     @Transactional
@@ -144,6 +148,19 @@ public class OrderServiceImpl implements OrderService {
 
         Cart newCart = Cart.builder().user(user).status(CartStatus.ACTIVE).build();
         cartRepository.save(newCart);
+
+        List<Map<String, Object>> emailItems = cartItems.stream().map(item -> {
+            Map<String, Object> emailItem = new HashMap<>();
+            emailItem.put("name", item.getVariant().getProduct().getName());
+            emailItem.put("quantity", item.getQuantity());
+            emailItem.put("price", item.getVariant().getPrice());
+            return emailItem;
+        }).toList();
+        mailService.sendTemplate(user.getEmail(), "MarketHub order confirmation", "email/order-confirmation", Map.of(
+                "name", user.getFirstName() == null ? "there" : user.getFirstName(),
+                "orderId", order.getId(),
+                "items", emailItems,
+                "total", total));
 
         return toResponse(order);
     }

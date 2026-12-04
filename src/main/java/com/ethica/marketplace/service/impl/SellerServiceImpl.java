@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.net.URI;
 import java.util.List;
 
@@ -149,16 +150,25 @@ public class SellerServiceImpl implements SellerService {
                 user.setRole(Role.SELLER);
                 userRepository.save(user);
             }
-            mailService.sendPlainEmail(user.getEmail(), "Seller application approved",
-                    "Congratulations — your seller account has been approved. You can now list products.");
+            mailService.sendTemplate(user.getEmail(), "Seller application approved",
+                    "email/seller-application-status", Map.of(
+                            "name", user.getFirstName() == null ? "there" : user.getFirstName(),
+                            "businessName", profile.getBusinessName() == null ? "your business" : profile.getBusinessName(),
+                            "status", "approved",
+                            "rejectionReason", ""));
         } else {
             String reason = (request.getRejectionReason() == null || request.getRejectionReason().isBlank())
                     ? "No reason provided"
                     : request.getRejectionReason();
             profile.setApprovalStatus(ApprovalStatus.REJECTED);
             profile.setRejectionReason(reason);
-            mailService.sendPlainEmail(profile.getUser().getEmail(), "Seller application update",
-                    "Your seller application was not approved. Reason: " + reason);
+            User user = profile.getUser();
+            mailService.sendTemplate(user.getEmail(), "Seller application update",
+                    "email/seller-application-status", Map.of(
+                            "name", user.getFirstName() == null ? "there" : user.getFirstName(),
+                            "businessName", profile.getBusinessName() == null ? "your business" : profile.getBusinessName(),
+                            "status", "rejected",
+                            "rejectionReason", reason));
         }
 
         profile = sellerProfileRepository.save(profile);

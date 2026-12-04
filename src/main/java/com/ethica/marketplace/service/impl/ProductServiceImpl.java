@@ -14,6 +14,7 @@ import com.ethica.marketplace.exception.ResourceNotFoundException;
 import com.ethica.marketplace.exception.UnauthorizedException;
 import com.ethica.marketplace.repository.*;
 import com.ethica.marketplace.service.ProductService;
+import com.ethica.marketplace.service.ImageService;
 import com.ethica.marketplace.util.HtmlSanitizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
@@ -23,6 +24,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -44,10 +46,17 @@ public class ProductServiceImpl implements ProductService {
     private final CartItemRepository cartItemRepository;
     private final ReviewRepository reviewRepository;
     private final HtmlSanitizer htmlSanitizer;
+    private final ImageService imageService;
 
     @Override
     @Transactional
     public ProductResponse createProduct(Long sellerUserId, ProductRequest request) {
+        return createProduct(sellerUserId, request, null);
+    }
+
+    @Override
+    @Transactional
+    public ProductResponse createProduct(Long sellerUserId, ProductRequest request, MultipartFile image) {
         SellerProfile seller = getApprovedSeller(sellerUserId);
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
@@ -57,6 +66,7 @@ public class ProductServiceImpl implements ProductService {
                 .category(category)
                 .name(request.getName())
                 .description(htmlSanitizer.stripTags(request.getDescription()))
+                .imageUrl(image == null || image.isEmpty() ? null : imageService.upload(image))
                 .status(ProductStatus.DRAFT)
                 .build();
         product = productRepository.save(product);
@@ -69,7 +79,15 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     @CacheEvict(value = "productById", key = "#productId")
     public ProductResponse updateProduct(Long sellerUserId, Long productId, ProductRequest request) {
+        return updateProduct(sellerUserId, productId, request, null);
+    }
+
+    @Override
+    @Transactional
+    @CacheEvict(value = "productById", key = "#productId")
+    public ProductResponse updateProduct(Long sellerUserId, Long productId, ProductRequest request, MultipartFile image) {
         Product product = getOwnedProduct(sellerUserId, productId);
+        String previousImageUrl = product.getImageUrl();
 
         if (request.getCategoryId() != null) {
             Category category = categoryRepository.findById(request.getCategoryId())
@@ -82,7 +100,18 @@ public class ProductServiceImpl implements ProductService {
         if (request.getDescription() != null) {
             product.setDescription(htmlSanitizer.stripTags(request.getDescription()));
         }
+        if (image != null && !image.isEmpty()) {
+            product.setImageUrl(imageService.upload(image));
+        }
         productRepository.save(product);
+        if (image != null && !image.isEmpty() && previousImageUrl != null) {
+            try {
+                imageService.delete(previousImageUrl);
+            } catch (RuntimeException e) {
+                // The product now references the replacement URL; a cleanup failure
+                // should not roll back the successful product update.
+            }
+        }
     
         return getByIdUncached(product.getId());
     }

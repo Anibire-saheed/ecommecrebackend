@@ -17,6 +17,7 @@ public class ProductResponse {
     private Long id;
     private String name;
     private String description;
+    private String imageUrl;
     private ProductStatus status;
     private Long categoryId;
     private String categoryName;
@@ -36,6 +37,7 @@ public class ProductResponse {
                 .id(p.getId())
                 .name(p.getName())
                 .description(p.getDescription())
+                .imageUrl(p.getImageUrl())
                 .status(p.getStatus())
                 .categoryId(p.getCategory().getId())
                 .categoryName(p.getCategory().getName())

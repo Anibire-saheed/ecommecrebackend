@@ -2,6 +2,7 @@ package com.ethica.marketplace;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.Profiles;
@@ -12,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @SpringBootApplication
+@EnableAsync
 public class MarketplaceApplication {
     public static void main(String[] args) {
         SpringApplication application = new SpringApplication(MarketplaceApplication.class);
