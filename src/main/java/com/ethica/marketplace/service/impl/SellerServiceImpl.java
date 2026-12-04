@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.net.URI;
 import java.util.List;
 
 @Service
@@ -36,8 +37,14 @@ public class SellerServiceImpl implements SellerService {
     @Override
     @Transactional
     public SellerProfileResponse apply(Long userId, SellerApplicationRequest request) {
-        if ((request.getLatitude() == null) != (request.getLongitude() == null)) {
+        StoreType storeType = request.getStoreType() == null ? StoreType.OTHER : request.getStoreType();
+        boolean hasCoordinates = request.getLatitude() != null && request.getLongitude() != null;
+        boolean hasPartialCoordinates = (request.getLatitude() == null) != (request.getLongitude() == null);
+        if (hasPartialCoordinates) {
             throw new IllegalStateException("Store latitude and longitude must be provided together");
+        }
+        if ((storeType == StoreType.PHYSICAL || storeType == StoreType.BOTH) && !hasCoordinates) {
+            throw new IllegalStateException("Latitude and longitude are required for physical locations");
         }
         if (sellerProfileRepository.findByUserId(userId).isPresent()) {
             throw new DuplicateResourceException("A seller application already exists for this account");
@@ -51,10 +58,16 @@ public class SellerServiceImpl implements SellerService {
         String regNumber = request.getBusinessRegNumber() == null
                 ? null
                 : request.getBusinessRegNumber().trim();
+        String docUrl = request.getDocUrl() == null || request.getDocUrl().isBlank()
+                ? null
+                : request.getDocUrl().trim();
         if (regType != RegistrationType.UNREGISTERED) {
             if (regNumber == null || !regNumber.matches("^[A-Za-z0-9\\-]{5,30}$")) {
                 throw new IllegalStateException(
                         "A valid business registration number (5-30 alphanumeric characters) is required for " + regType);
+            }
+            if (!isValidDocumentUrl(docUrl)) {
+                throw new IllegalStateException("A valid document URL (proof of business) is required for registered businesses");
             }
         }
 
@@ -67,7 +80,7 @@ public class SellerServiceImpl implements SellerService {
                 .businessEmail(request.getBusinessEmail())
                 .businessPhone(request.getBusinessPhone())
                 .nin(request.getNin())
-                .storeType(request.getStoreType() == null ? StoreType.OTHER : request.getStoreType())
+                .storeType(storeType)
                 .locationAddress(request.getLocationAddress())
                 .city(request.getCity())
                 .state(request.getState())
@@ -75,12 +88,23 @@ public class SellerServiceImpl implements SellerService {
                 .longitude(request.getLongitude())
                 .registrationType(regType)
                 .businessRegNumber(regNumber)
-                .docUrl(request.getDocUrl())
+                .docUrl(docUrl)
                 .approvalStatus(ApprovalStatus.PENDING)
                 .build();
         profile = sellerProfileRepository.save(profile);
 
         return SellerProfileResponse.fromEntity(profile);
+    }
+
+    private boolean isValidDocumentUrl(String value) {
+        if (value == null) return false;
+        try {
+            URI uri = URI.create(value);
+            return uri.isAbsolute() && uri.getHost() != null
+                    && ("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()));
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
     }
 
     @Override

@@ -1,7 +1,6 @@
 package com.ethica.marketplace.dto.request;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.DecimalMax;
@@ -10,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 import com.ethica.marketplace.entity.enums.RegistrationType;
 import com.ethica.marketplace.entity.enums.StoreType;
 import lombok.Data;
-import org.hibernate.validator.constraints.URL;
 
 import java.math.BigDecimal;
 
@@ -55,8 +53,6 @@ public class SellerApplicationRequest {
     @Size(max = 100, message = "Business registration number must be at most 100 characters")
     private String businessRegNumber;
 
-    @NotBlank(message = "A document URL (proof of business) is required")
-    @URL(message = "docUrl must be a valid URL")
     @Size(max = 500, message = "docUrl must be at most 500 characters")
     private String docUrl;
 }

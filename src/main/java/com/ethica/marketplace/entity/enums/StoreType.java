@@ -1,6 +1,9 @@
 package com.ethica.marketplace.entity.enums;
 
 public enum StoreType {
+    ONLINE,
+    PHYSICAL,
+    BOTH,
     RESTAURANT,
     SUPERMARKET,
     MARKET,
