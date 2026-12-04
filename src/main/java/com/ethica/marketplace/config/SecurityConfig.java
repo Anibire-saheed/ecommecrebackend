@@ -44,6 +44,7 @@ public class SecurityConfig {
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/health",
             "/api/auth/**",
+            "/api/contact",
             "/api/admin/auth/login",
             "/api/admin/auth/forgot-password",
             "/api/admin/auth/reset-password",
@@ -79,7 +80,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/change-password").authenticated()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/seller/apply", "/api/seller/me").hasAnyRole("BUYER", "SELLER", "ADMIN")
+                        .requestMatchers("/api/seller/apply", "/api/seller/me", "/api/seller/application-document").hasAnyRole("BUYER", "SELLER", "ADMIN")
                         .requestMatchers("/api/seller/**").hasAnyRole("SELLER", "ADMIN")
                         // route-level gate only — which specific monitor endpoint a
                         // STAFF user can actually call depends on their granted

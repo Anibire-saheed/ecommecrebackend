@@ -67,10 +67,16 @@ public class RateLimiterService {
             .maximumSize(100_000)
             .build();
 
+    private final Cache<String, AtomicInteger> contactMessagesByIp = Caffeine.newBuilder()
+            .expireAfterWrite(1, TimeUnit.HOURS)
+            .maximumSize(100_000)
+            .build();
+
     private static final int MAX_LOGIN_ATTEMPTS = 5;
     private static final int MAX_LOGIN_ATTEMPTS_PER_IP = 20;
     private static final int MAX_OTP_REQUESTS = 3;
     private static final int MAX_PASSWORD_RESET_ATTEMPTS_PER_IP = 10;
+    private static final int MAX_CONTACT_MESSAGES_PER_IP = 10;
 
     public boolean isLoginLocked(String email) {
         String normalizedEmail = email.toLowerCase();
@@ -123,6 +129,11 @@ public class RateLimiterService {
                 () -> increment("rate:password-reset-ip:" + ip, 15) <= MAX_PASSWORD_RESET_ATTEMPTS_PER_IP,
                 () -> passwordResetAttemptsByIp.get(ip, k -> new AtomicInteger(0)).incrementAndGet()
                         <= MAX_PASSWORD_RESET_ATTEMPTS_PER_IP);
+    }
+
+    public boolean tryConsumeContactMessage(String ip) {
+        return contactMessagesByIp.get(ip, key -> new AtomicInteger(0)).incrementAndGet()
+                <= MAX_CONTACT_MESSAGES_PER_IP;
     }
 
     private <T> T withRedis(Supplier<T> redisOperation, Supplier<T> fallbackOperation) {

@@ -120,11 +120,19 @@ public class SellerServiceImpl implements SellerService {
     public SellerProfileResponse updateStoreLocation(Long userId, StoreLocationRequest request) {
         SellerProfile profile = sellerProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("No seller application found"));
-        profile.setLocationAddress(request.getLocationAddress());
-        profile.setCity(request.getCity());
-        profile.setState(request.getState());
-        profile.setLatitude(request.getLatitude());
-        profile.setLongitude(request.getLongitude());
+        if (request.getLocationAddress() != null) profile.setLocationAddress(request.getLocationAddress());
+        if (request.getCity() != null) profile.setCity(request.getCity());
+        if (request.getState() != null) profile.setState(request.getState());
+
+        var latitude = request.getLatitude() != null ? request.getLatitude() : profile.getLatitude();
+        var longitude = request.getLongitude() != null ? request.getLongitude() : profile.getLongitude();
+        boolean requiresCoordinates = profile.getStoreType() == com.ethica.marketplace.entity.enums.StoreType.PHYSICAL
+                || profile.getStoreType() == com.ethica.marketplace.entity.enums.StoreType.BOTH;
+        if (requiresCoordinates && (latitude == null || longitude == null)) {
+            throw new IllegalArgumentException("Physical stores must provide latitude and longitude");
+        }
+        profile.setLatitude(latitude);
+        profile.setLongitude(longitude);
         return SellerProfileResponse.fromEntity(sellerProfileRepository.save(profile));
     }
 
